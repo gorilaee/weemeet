@@ -13,7 +13,7 @@
         <div class="w-9 h-9 rounded-lg bg-zinc-900 text-white flex items-center justify-center font-bold text-lg">W</div>
         <div>
           <h1 class="text-xl font-bold tracking-tight">WeeMeet Team Progress</h1>
-          <p class="text-xs text-zinc-500">Meeting Progress & Task Tracker</p>
+          <p class="text-xs text-zinc-500">Real-Time Meeting & Task Tracker</p>
         </div>
       </div>
       <div class="flex items-center gap-3">
@@ -27,45 +27,7 @@
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
 
-    <!-- Team Members (PIC) Grid Section -->
-    <div class="bg-white rounded-xl border border-zinc-200 p-6 shadow-sm">
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="text-base font-semibold">Team Members (PIC List)</h2>
-        <span class="text-xs text-zinc-500">Click a PIC to view detailed tasks and notes</span>
-      </div>
-      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-        <a th:each="u : ${users}"
-           th:href="@{/(picId=${u.id})}"
-           class="p-3.5 rounded-xl border transition text-left flex flex-col justify-between group"
-           th:classappend="${selectedUser != null && selectedUser.id == u.id ? 'border-zinc-900 bg-zinc-900 text-white shadow-md' : 'border-zinc-200 hover:border-zinc-400 bg-white text-zinc-900'}">
-          <div class="space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-semibold uppercase"
-                    th:classappend="${selectedUser != null && selectedUser.id == u.id ? 'bg-white/15 text-white' : 'bg-zinc-100 text-zinc-800'}"
-                    th:text="${#strings.substring(u.name,0,1)}">J</span>
-              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wide"
-                    th:classappend="${selectedUser != null && selectedUser.id == u.id ? 'bg-white/15 text-zinc-200' : (u.role == 'MODERATOR' ? 'bg-blue-100 text-blue-800 font-bold' : (u.role == 'HEAD_DEPT' ? 'bg-purple-100 text-purple-800 font-bold' : 'bg-zinc-100 text-zinc-700'))}"
-                    th:text="${u.role}">MEMBER</span>
-            </div>
-            <div>
-              <p class="text-sm font-normal truncate mt-1" th:text="${u.name}">Mas Joko</p>
-            </div>
-          </div>
-        </a>
-      </div>
-    </div>
-
-    <!-- Selected PIC Detailed View Header -->
-    <div th:if="${selectedUser != null}" class="bg-zinc-900 text-white rounded-xl p-6 shadow-sm flex items-center justify-between">
-      <div>
-        <span class="text-xs font-medium uppercase tracking-wider text-zinc-400">Detailed View for PIC</span>
-        <h2 class="text-2xl font-bold mt-1" th:text="${selectedUser.name}">Mas Joko</h2>
-        <p class="text-sm text-zinc-300 mt-0.5" th:text="${selectedUser.email + ' · Role: ' + selectedUser.role}">email@weemeet.internal</p>
-      </div>
-      <a th:href="@{/}" class="bg-white text-zinc-900 text-xs font-medium px-4 py-2 rounded-lg hover:bg-zinc-100 transition">Clear Filter</a>
-    </div>
-
-    <!-- Action Forms Grid (Add Task / Add PIC) -->
+    <!-- 1. Action Forms Grid (Add Task / Add PIC) moved to the top -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
       <!-- Add Task Form -->
       <div class="bg-white rounded-xl border border-zinc-200 p-6 shadow-sm">
@@ -132,7 +94,34 @@
       </div>
     </div>
 
-    <!-- Tasks List Table -->
+    <!-- 2. Team Member (PIC) Filter Badges Section -->
+    <div class="bg-white rounded-xl border border-zinc-200 p-6 shadow-sm">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-base font-semibold">Filter by Team Member (PIC)</h2>
+        <span class="text-xs text-zinc-500">Click a badge to filter tasks</span>
+      </div>
+      <div class="flex flex-wrap gap-2.5">
+        <a th:each="u : ${users}"
+           th:href="@{/(picId=${u.id})}"
+           class="px-3.5 py-2 rounded-xl border transition text-left inline-flex flex-col"
+           th:classappend="${selectedUser != null && selectedUser.id == u.id ? 'border-zinc-900 bg-zinc-900 text-white shadow' : 'border-zinc-200 hover:border-zinc-400 bg-white text-zinc-900'}">
+          <span class="text-sm font-normal" th:text="${u.name}">Mas Joko</span>
+          <span class="text-[10px] uppercase tracking-wider mt-0.5 opacity-75 font-medium" th:text="${u.role}">MEMBER</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Selected PIC Detailed View Header (if filtered) -->
+    <div th:if="${selectedUser != null}" class="bg-zinc-900 text-white rounded-xl p-6 shadow-sm flex items-center justify-between">
+      <div>
+        <span class="text-xs font-medium uppercase tracking-wider text-zinc-400">Detailed View for PIC</span>
+        <h2 class="text-2xl font-bold mt-1" th:text="${selectedUser.name}">Mas Joko</h2>
+        <p class="text-sm text-zinc-300 mt-0.5" th:text="${selectedUser.email + ' · Role: ' + selectedUser.role}">email@weemeet.internal</p>
+      </div>
+      <a th:href="@{/}" class="bg-white text-zinc-900 text-xs font-medium px-4 py-2 rounded-lg hover:bg-zinc-100 transition">Clear Filter</a>
+    </div>
+
+    <!-- 3. Tasks List Table -->
     <div class="bg-white rounded-xl border border-zinc-200 shadow-sm overflow-hidden">
       <div class="px-6 py-4 border-b border-zinc-200 flex items-center justify-between">
         <h2 class="font-semibold text-base" th:text="${selectedUser != null ? 'Tasks for ' + selectedUser.name : 'All Tasks & Progress'}">All Tasks & Progress</h2>
