@@ -4,43 +4,43 @@
   <title>Manage Task Statuses</title>
 </head>
 <body>
-  <section class="space-y-8">
+  <section class="space-y-8 md:space-y-10">
 
     <!-- Add / Edit Status Form Card -->
-    <div class="bg-white rounded-xl border border-zinc-200 p-4 sm:p-6 shadow-sm max-w-xl">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-base font-semibold" th:text="${editMode ? 'Edit Task Status' : 'Add / Configure Task Status'}">Add / Configure Task Status</h3>
-        <a th:if="${editMode}" th:href="@{/admin/statuses}" class="text-xs text-zinc-500 hover:underline">Cancel Edit</a>
+    <div class="bg-white rounded-xl border border-zinc-200 p-6 sm:p-8 shadow-sm max-w-xl mx-auto md:mx-0">
+      <div class="flex items-center justify-between mb-6 pb-3 border-b border-zinc-100">
+        <h3 class="text-base font-bold text-zinc-900" th:text="${editMode ? 'Edit Task Status' : 'Add / Configure Task Status'}">Add / Configure Task Status</h3>
+        <a th:if="${editMode}" th:href="@{/admin/statuses}" class="text-xs font-medium px-2.5 py-1 rounded-md bg-zinc-100 text-zinc-600 hover:bg-zinc-200 transition">Cancel Edit</a>
       </div>
       <form th:action="@{/admin/statuses/save}" method="post" th:object="${newStatus}" class="space-y-4">
         <input type="hidden" th:field="*{id}" />
         <div>
           <label class="block text-xs font-medium text-zinc-700 mb-1">Status Code (Unique)</label>
-          <input type="text" th:field="*{code}" class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none" placeholder="e.g. DEPLOYED" required />
+          <input type="text" th:field="*{code}" class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-zinc-900 transition" placeholder="e.g. DEPLOYED" required />
         </div>
         <div>
           <label class="block text-xs font-medium text-zinc-700 mb-1">Display Name</label>
-          <input type="text" th:field="*{name}" class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none" placeholder="e.g. Deployed" />
+          <input type="text" th:field="*{name}" class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-zinc-900 transition" placeholder="e.g. Deployed" />
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-medium text-zinc-700 mb-1">Display Order</label>
-            <input type="number" th:field="*{displayOrder}" class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none" placeholder="10" />
+            <input type="number" th:field="*{displayOrder}" class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-zinc-900 transition" placeholder="10" />
           </div>
           <div>
             <label class="block text-xs font-medium text-zinc-700 mb-1">Badge Tailwind Style</label>
-            <input type="text" th:field="*{badgeStyle}" class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none" placeholder="bg-indigo-100 text-indigo-800" />
+            <input type="text" th:field="*{badgeStyle}" class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-zinc-900 transition" placeholder="bg-indigo-100 text-indigo-800" />
           </div>
         </div>
-        <button type="submit" class="w-full bg-zinc-900 text-white font-medium py-2 rounded-lg hover:bg-zinc-800 transition text-sm" th:text="${editMode ? 'Update Status' : 'Save Status'}">Save Status</button>
+        <button type="submit" class="w-full bg-zinc-900 text-white font-medium py-2.5 rounded-lg hover:bg-zinc-800 transition text-sm shadow-sm" th:text="${editMode ? 'Update Status' : 'Save Status'}">Save Status</button>
       </form>
     </div>
 
     <!-- Existing Statuses Table -->
     <div class="bg-white rounded-xl border border-zinc-200 shadow-sm overflow-hidden">
-      <div class="px-4 sm:px-6 py-4 border-b border-zinc-200 flex items-center justify-between">
+      <div class="px-6 py-5 border-b border-zinc-200 flex items-center justify-between">
         <div>
-          <h3 class="font-semibold text-base">Configured Status Options</h3>
+          <h3 class="font-bold text-base text-zinc-900">Configured Status Options</h3>
           <p class="text-xs text-zinc-500 mt-0.5" th:text="${#lists.size(statuses) + ' status options found'}">0 statuses</p>
         </div>
       </div>
@@ -56,25 +56,25 @@
           </thead>
           <tbody class="divide-y divide-zinc-200">
             <tr th:each="s : ${statuses}" class="hover:bg-zinc-50">
-              <td class="py-3 px-4 text-zinc-600 text-xs" th:text="${s.displayOrder}">1</td>
-              <td class="py-3 px-4 font-medium text-zinc-900">
+              <td class="py-3.5 px-4 text-zinc-600 text-xs" th:text="${s.displayOrder}">1</td>
+              <td class="py-3.5 px-4 font-medium text-zinc-900">
                 <span th:text="${s.code}">CODE</span>
                 <span class="text-xs text-zinc-500 block" th:text="${s.name}">Name</span>
               </td>
-              <td class="py-3 px-4">
+              <td class="py-3.5 px-4">
                 <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold"
                       th:classappend="${s.badgeStyle}"
                       th:text="${s.name}">Badge</span>
               </td>
-              <td class="py-3 px-4 text-right space-x-2">
-                <a th:href="@{/admin/statuses(editId=${s.id})}" class="text-blue-600 hover:text-blue-800 text-xs font-medium">Edit</a>
+              <td class="py-3.5 px-4 text-right space-x-2">
+                <a th:href="@{/admin/statuses(editId=${s.id})}" class="inline-flex items-center px-2.5 py-1 rounded bg-blue-50 text-blue-700 hover:bg-blue-100 text-xs font-medium transition">Edit</a>
                 <form th:action="@{/admin/statuses/delete/{id}(id=${s.id})}" method="post" onsubmit="return confirm('Delete this status option?');" class="inline">
-                  <button type="submit" class="text-red-600 hover:text-red-800 text-xs font-medium">Delete</button>
+                  <button type="submit" class="inline-flex items-center px-2.5 py-1 rounded bg-red-50 text-red-700 hover:bg-red-100 text-xs font-medium transition">Delete</button>
                 </form>
               </td>
             </tr>
             <tr th:if="${#lists.isEmpty(statuses)}">
-              <td colspan="4" class="py-8 text-center text-zinc-400 text-sm">No status options found. Add one above.</td>
+              <td colspan="4" class="py-12 text-center text-zinc-400 text-sm">No status options found. Add one above.</td>
             </tr>
           </tbody>
         </table>

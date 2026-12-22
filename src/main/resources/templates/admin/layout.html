@@ -8,32 +8,41 @@
 </head>
 <body class="bg-zinc-50 text-zinc-900 antialiased min-h-screen flex flex-col md:flex-row">
 
-  <!-- Sidebar Navigation (Not fixed) -->
-  <aside class="w-full md:w-64 bg-white border-b md:border-b-0 md:border-r border-zinc-200 p-4 sm:p-6 flex flex-col justify-between shrink-0">
+  <!-- Sidebar Navigation -->
+  <aside id="sidebar" class="w-full md:w-64 bg-white border-b md:border-b-0 md:border-r border-zinc-200 p-4 sm:p-6 flex flex-col justify-between shrink-0 transition-all duration-300">
     <div class="space-y-6">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-zinc-900 text-white flex items-center justify-center font-bold text-lg">W</div>
-        <div>
-          <h1 class="font-bold text-base tracking-tight">WeeMeet Admin</h1>
-          <p class="text-xs text-zinc-500">Configuration Panel</p>
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-zinc-900 text-white flex items-center justify-center font-bold text-lg shrink-0">W</div>
+          <div class="sidebar-label">
+            <h1 class="font-bold text-base tracking-tight">WeeMeet Admin</h1>
+            <p class="text-xs text-zinc-500">Configuration Panel</p>
+          </div>
         </div>
+        <!-- Toggle button -->
+        <button onclick="toggleSidebar()" class="hidden md:flex p-1.5 rounded-lg text-zinc-500 hover:bg-zinc-100 transition" title="Toggle Sidebar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
       </div>
 
       <nav class="space-y-1">
         <a th:href="@{/admin/users}"
            th:class="${activeTab == 'users' ? 'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium bg-zinc-900 text-white' : 'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-600 hover:bg-zinc-100 transition'}">
-          <span>👥 Team Members (PICs)</span>
+          <span class="text-lg shrink-0">👥</span>
+          <span class="sidebar-label">Team Members</span>
         </a>
         <a th:href="@{/admin/statuses}"
            th:class="${activeTab == 'statuses' ? 'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium bg-zinc-900 text-white' : 'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-600 hover:bg-zinc-100 transition'}">
-          <span>🏷️ Task Statuses</span>
+          <span class="text-lg shrink-0">🏷️</span>
+          <span class="sidebar-label">Task Statuses</span>
         </a>
       </nav>
     </div>
 
     <div class="pt-6 border-t border-zinc-200 mt-6">
       <a th:href="@{/}" class="flex items-center justify-center gap-2 w-full px-3 py-2 rounded-lg text-xs font-medium border border-zinc-300 bg-white hover:bg-zinc-100 transition text-zinc-800">
-        <span>← Back to Meeting App</span>
+        <span>←</span>
+        <span class="sidebar-label">Back to Meeting App</span>
       </a>
     </div>
   </aside>
@@ -41,14 +50,26 @@
   <!-- Main Content Area -->
   <div class="flex-1 flex flex-col min-w-0">
     <header class="bg-white border-b border-zinc-200 px-4 sm:px-6 md:px-8 py-4 flex items-center justify-between sticky top-0 z-10 shadow-sm">
-      <h2 class="text-lg font-bold text-zinc-900" th:text="${headerTitle != null ? headerTitle : 'Dashboard'}">Dashboard</h2>
+      <div class="flex items-center gap-3">
+        <h2 class="text-lg font-bold text-zinc-900" th:text="${headerTitle != null ? headerTitle : 'Dashboard'}">Dashboard</h2>
+      </div>
       <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">Admin Mode</span>
     </header>
 
-    <main class="p-4 sm:p-6 md:p-8 space-y-6 md:space-y-8 flex-1" th:replace="${content}">
+    <main class="p-4 sm:p-6 md:p-8 space-y-8 md:space-y-10 flex-1 w-full" th:replace="${content}">
       <!-- Content injected here -->
     </main>
   </div>
 
+  <script>
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      sidebar.classList.toggle('md:w-64');
+      sidebar.classList.toggle('md:w-20');
+      sidebar.querySelectorAll('.sidebar-label').forEach(el => {
+        el.classList.toggle('hidden');
+      });
+    }
+  </script>
 </body>
 </html>
