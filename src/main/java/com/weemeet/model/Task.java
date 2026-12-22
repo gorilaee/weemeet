@@ -23,9 +23,8 @@ public class Task {
     @Column(columnDefinition = "TEXT", nullable = false)
     private String title;
 
-    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private Status status = Status.TODO;
+    private String status = "TODO";
 
     @Column(columnDefinition = "TEXT")
     private String notes;
@@ -38,11 +37,4 @@ public class Task {
         this.updatedAt = LocalDateTime.now();
     }
 
-    public enum Status {
-        TODO,
-        IN_PROGRESS,
-        IN_REVIEW,
-        DONE,
-        HOLD
-    }
 }

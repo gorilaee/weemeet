@@ -3,6 +3,7 @@ package com.weemeet.controller;
 import com.weemeet.model.Task;
 import com.weemeet.model.User;
 import com.weemeet.repository.TaskRepository;
+import com.weemeet.repository.TaskStatusRepository;
 import com.weemeet.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -19,17 +20,20 @@ public class TaskController {
     private TaskRepository taskRepository;
 
     @Autowired
+    private TaskStatusRepository taskStatusRepository;
+
+    @Autowired
     private UserRepository userRepository;
 
     @GetMapping
     public String index(@RequestParam(required = false) Long picId,
-                        @RequestParam(required = false) Task.Status status,
+                        @RequestParam(required = false) String status,
                         Model model) {
         List<User> users = userRepository.findAll();
         List<Task> tasks;
         User selectedUser = null;
 
-        if (picId != null && status != null) {
+        if (picId != null && status != null && !status.isEmpty()) {
             selectedUser = userRepository.findById(picId).orElse(null);
             if (selectedUser != null) {
                 tasks = taskRepository.findByUserAndStatusOrderByTaskNumberAsc(selectedUser, status);
@@ -43,7 +47,7 @@ public class TaskController {
             } else {
                 tasks = taskRepository.findAllByOrderByUser_NameAscTaskNumberAsc();
             }
-        } else if (status != null) {
+        } else if (status != null && !status.isEmpty()) {
             tasks = taskRepository.findByStatusOrderByUser_NameAscTaskNumberAsc(status);
         } else {
             tasks = taskRepository.findAllByOrderByUser_NameAscTaskNumberAsc();
@@ -53,6 +57,7 @@ public class TaskController {
         model.addAttribute("users", users);
         model.addAttribute("selectedUser", selectedUser);
         model.addAttribute("selectedStatus", status);
+        model.addAttribute("statuses", taskStatusRepository.findAllByOrderByDisplayOrderAsc());
         model.addAttribute("newTask", new Task());
         model.addAttribute("newUser", new User());
         return "index";
@@ -78,7 +83,7 @@ public class TaskController {
 
     @PostMapping("/tasks/update-status")
     public String updateTaskStatus(@RequestParam Long taskId,
-                                   @RequestParam Task.Status status,
+                                   @RequestParam String status,
                                    @RequestParam(required = false) String notes,
                                    @RequestParam(required = false) Long redirectPicId) {
         Task task = taskRepository.findById(taskId).orElseThrow(() -> new IllegalArgumentException("Invalid task ID"));
