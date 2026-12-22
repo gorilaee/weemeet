@@ -1,6 +1,7 @@
 package com.weemeet.controller;
 
 import com.weemeet.model.Task;
+import com.weemeet.model.TaskStatus;
 import com.weemeet.model.User;
 import com.weemeet.repository.TaskRepository;
 import com.weemeet.repository.TaskStatusRepository;
@@ -60,7 +61,26 @@ public class TaskController {
         model.addAttribute("statuses", taskStatusRepository.findAllByOrderByDisplayOrderAsc());
         model.addAttribute("newTask", new Task());
         model.addAttribute("newUser", new User());
+        model.addAttribute("newStatus", new TaskStatus());
         return "index";
+    }
+
+    @PostMapping("/statuses/save")
+    public String saveStatus(@ModelAttribute TaskStatus taskStatus) {
+        if (taskStatus.getCode() != null) {
+            taskStatus.setCode(taskStatus.getCode().toUpperCase().trim().replace(" ", "_"));
+        }
+        if (taskStatus.getName() == null || taskStatus.getName().isEmpty()) {
+            taskStatus.setName(taskStatus.getCode());
+        }
+        if (taskStatus.getBadgeStyle() == null || taskStatus.getBadgeStyle().isEmpty()) {
+            taskStatus.setBadgeStyle("bg-zinc-100 text-zinc-800");
+        }
+        if (taskStatus.getDisplayOrder() == null) {
+            taskStatus.setDisplayOrder(10);
+        }
+        taskStatusRepository.save(taskStatus);
+        return "redirect:/";
     }
 
     @PostMapping("/tasks/save")

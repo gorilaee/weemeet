@@ -26,8 +26,8 @@
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
 
-    <!-- 1. Action Forms Grid (Add Task / Add PIC) moved to the top -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <!-- 1. Action Forms Grid (Add Task / Add PIC / Manage Statuses) -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
       <!-- Add Task Form -->
       <div class="bg-white rounded-xl border border-zinc-200 p-6 shadow-sm">
         <h2 class="text-base font-semibold mb-4">Add New Task</h2>
@@ -85,6 +85,26 @@
             </select>
           </div>
           <button type="submit" class="w-full bg-zinc-900 text-white font-medium py-2 rounded-lg hover:bg-zinc-800 transition text-sm">Save Member</button>
+        </form>
+      </div>
+
+      <!-- Add Status Form (Admin Management) -->
+      <div class="bg-white rounded-xl border border-zinc-200 p-6 shadow-sm">
+        <h2 class="text-base font-semibold mb-4">Manage Custom Statuses</h2>
+        <form th:action="@{/statuses/save}" method="post" th:object="${newStatus}" class="space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-zinc-700 mb-1">Status Code</label>
+            <input type="text" th:field="*{code}" class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none" placeholder="e.g. DEPLOYED" required />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-zinc-700 mb-1">Display Name</label>
+            <input type="text" th:field="*{name}" class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none" placeholder="e.g. Deployed" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-zinc-700 mb-1">Badge Tailwind Style</label>
+            <input type="text" th:field="*{badgeStyle}" class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none" placeholder="bg-indigo-100 text-indigo-800" />
+          </div>
+          <button type="submit" class="w-full bg-zinc-900 text-white font-medium py-2 rounded-lg hover:bg-zinc-800 transition text-sm">Save Status</button>
         </form>
       </div>
     </div>
