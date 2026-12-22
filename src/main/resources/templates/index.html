@@ -100,13 +100,13 @@
         <h2 class="text-base font-semibold">Filter by Team Member (PIC)</h2>
         <span class="text-xs text-zinc-500">Click a badge to filter tasks</span>
       </div>
-      <div class="flex flex-wrap gap-2.5">
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-3">
         <a th:each="u : ${users}"
            th:href="@{/(picId=${u.id})}"
-           class="px-3.5 py-2 rounded-xl border transition text-left inline-flex flex-col"
+           class="p-3 rounded-xl border transition text-left flex flex-col justify-between"
            th:classappend="${selectedUser != null && selectedUser.id == u.id ? 'border-zinc-900 bg-zinc-900 text-white shadow' : 'border-zinc-200 hover:border-zinc-400 bg-white text-zinc-900'}">
-          <span class="text-sm font-normal" th:text="${u.name}">Mas Joko</span>
-          <span class="text-[10px] uppercase tracking-wider mt-0.5 opacity-75 font-medium" th:text="${u.role}">MEMBER</span>
+          <span class="text-sm font-normal truncate" th:text="${u.name}">Mas Joko</span>
+          <span class="text-[10px] uppercase tracking-wider mt-1 opacity-75 font-medium truncate" th:text="${u.role}">MEMBER</span>
         </a>
       </div>
     </div>
