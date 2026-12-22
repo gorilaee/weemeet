@@ -17,6 +17,7 @@
         </div>
       </div>
       <div class="flex items-center gap-3">
+        <a th:href="@{/admin}" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-zinc-300 bg-white hover:bg-zinc-100 transition">⚙️ Admin Dashboard</a>
         <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
           Online
         </span>
@@ -26,9 +27,8 @@
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
 
-    <!-- 1. Action Forms Grid (Add Task / Add PIC / Manage Statuses) -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <!-- Add Task Form -->
+    <!-- 1. Action Form (Add Task) -->
+    <div class="max-w-xl mx-auto">
       <div class="bg-white rounded-xl border border-zinc-200 p-6 shadow-sm">
         <h2 class="text-base font-semibold mb-4">Add New Task</h2>
         <form th:action="@{/tasks/save}" method="post" th:object="${newTask}" class="space-y-4">
@@ -61,50 +61,6 @@
             <input type="text" th:field="*{notes}" class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none" placeholder="Optional notes..." />
           </div>
           <button type="submit" class="w-full bg-zinc-900 text-white font-medium py-2 rounded-lg hover:bg-zinc-800 transition text-sm">Save Task</button>
-        </form>
-      </div>
-
-      <!-- Add PIC Form -->
-      <div class="bg-white rounded-xl border border-zinc-200 p-6 shadow-sm">
-        <h2 class="text-base font-semibold mb-4">Add New Team Member (PIC)</h2>
-        <form th:action="@{/users/save}" method="post" th:object="${newUser}" class="space-y-4">
-          <div>
-            <label class="block text-xs font-medium text-zinc-700 mb-1">Full Name</label>
-            <input type="text" th:field="*{name}" class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none" placeholder="e.g. Mas Budi" required />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-zinc-700 mb-1">Email Address</label>
-            <input type="email" th:field="*{email}" class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none" placeholder="budi@weemeet.internal" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-zinc-700 mb-1">Role</label>
-            <select th:field="*{role}" class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none">
-              <option value="MEMBER">MEMBER</option>
-              <option value="MODERATOR">MODERATOR</option>
-              <option value="HEAD_DEPT">HEAD_DEPT</option>
-            </select>
-          </div>
-          <button type="submit" class="w-full bg-zinc-900 text-white font-medium py-2 rounded-lg hover:bg-zinc-800 transition text-sm">Save Member</button>
-        </form>
-      </div>
-
-      <!-- Add Status Form (Admin Management) -->
-      <div class="bg-white rounded-xl border border-zinc-200 p-6 shadow-sm">
-        <h2 class="text-base font-semibold mb-4">Manage Custom Statuses</h2>
-        <form th:action="@{/statuses/save}" method="post" th:object="${newStatus}" class="space-y-4">
-          <div>
-            <label class="block text-xs font-medium text-zinc-700 mb-1">Status Code</label>
-            <input type="text" th:field="*{code}" class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none" placeholder="e.g. DEPLOYED" required />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-zinc-700 mb-1">Display Name</label>
-            <input type="text" th:field="*{name}" class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none" placeholder="e.g. Deployed" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-zinc-700 mb-1">Badge Tailwind Style</label>
-            <input type="text" th:field="*{badgeStyle}" class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none" placeholder="bg-indigo-100 text-indigo-800" />
-          </div>
-          <button type="submit" class="w-full bg-zinc-900 text-white font-medium py-2 rounded-lg hover:bg-zinc-800 transition text-sm">Save Status</button>
         </form>
       </div>
     </div>

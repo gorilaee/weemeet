@@ -13,4 +13,5 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
     List<Task> findAllByOrderByUser_NameAscTaskNumberAsc();
     List<Task> findByUserAndStatusOrderByTaskNumberAsc(User user, String status);
     List<Task> findByStatusOrderByUser_NameAscTaskNumberAsc(String status);
+    void deleteByUser(User user);
 }
