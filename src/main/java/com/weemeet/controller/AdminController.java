@@ -30,9 +30,17 @@ public class AdminController {
     }
 
     @GetMapping("/users")
-    public String manageUsers(Model model) {
+    public String manageUsers(@RequestParam(required = false) Long editId, Model model) {
         model.addAttribute("users", userRepository.findAll());
-        model.addAttribute("newUser", new User());
+        User userToEdit = null;
+        if (editId != null) {
+            userToEdit = userRepository.findById(editId).orElse(null);
+        }
+        if (userToEdit == null) {
+            userToEdit = new User();
+        }
+        model.addAttribute("newUser", userToEdit);
+        model.addAttribute("editMode", editId != null);
         model.addAttribute("activeTab", "users");
         return "admin/users";
     }
@@ -55,9 +63,17 @@ public class AdminController {
     }
 
     @GetMapping("/statuses")
-    public String manageStatuses(Model model) {
+    public String manageStatuses(@RequestParam(required = false) Long editId, Model model) {
         model.addAttribute("statuses", taskStatusRepository.findAllByOrderByDisplayOrderAsc());
-        model.addAttribute("newStatus", new TaskStatus());
+        TaskStatus statusToEdit = null;
+        if (editId != null) {
+            statusToEdit = taskStatusRepository.findById(editId).orElse(null);
+        }
+        if (statusToEdit == null) {
+            statusToEdit = new TaskStatus();
+        }
+        model.addAttribute("newStatus", statusToEdit);
+        model.addAttribute("editMode", editId != null);
         model.addAttribute("activeTab", "statuses");
         return "admin/statuses";
     }
