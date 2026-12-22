@@ -12,6 +12,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/")
@@ -25,6 +27,22 @@ public class TaskController {
 
     @Autowired
     private UserRepository userRepository;
+
+    private void enrichTasks(List<Task> tasks) {
+        List<TaskStatus> statuses = taskStatusRepository.findAll();
+        Map<String, TaskStatus> statusMap = statuses.stream()
+                .collect(Collectors.toMap(TaskStatus::getCode, s -> s, (s1, s2) -> s1));
+        for (Task t : tasks) {
+            TaskStatus ts = statusMap.get(t.getStatus());
+            if (ts != null) {
+                t.setStatusName(ts.getName());
+                t.setStatusBadgeStyle(ts.getBadgeStyle() != null ? ts.getBadgeStyle() : "bg-secondary text-white");
+            } else {
+                t.setStatusName(t.getStatus());
+                t.setStatusBadgeStyle("bg-secondary text-white");
+            }
+        }
+    }
 
     @GetMapping
     public String index(@RequestParam(required = false) Long picId,
@@ -54,6 +72,8 @@ public class TaskController {
             tasks = taskRepository.findAllByOrderByUser_NameAscTaskNumberAsc();
         }
 
+        enrichTasks(tasks);
+
         model.addAttribute("tasks", tasks);
         model.addAttribute("users", users);
         model.addAttribute("selectedUser", selectedUser);
@@ -74,7 +94,7 @@ public class TaskController {
             taskStatus.setName(taskStatus.getCode());
         }
         if (taskStatus.getBadgeStyle() == null || taskStatus.getBadgeStyle().isEmpty()) {
-            taskStatus.setBadgeStyle("bg-zinc-100 text-zinc-800");
+            taskStatus.setBadgeStyle("bg-secondary text-white");
         }
         if (taskStatus.getDisplayOrder() == null) {
             taskStatus.setDisplayOrder(10);
@@ -93,12 +113,8 @@ public class TaskController {
 
     @PostMapping("/users/save")
     public String saveUser(@ModelAttribute User user) {
-        userrepositorySave(user);
-        return "redirect:/";
-    }
-
-    private void userrepositorySave(User user) {
         userRepository.save(user);
+        return "redirect:/";
     }
 
     @PostMapping("/tasks/update-status")
@@ -112,6 +128,16 @@ public class TaskController {
             task.setNotes(notes);
         }
         taskRepository.save(task);
+        String redirect = "/";
+        if (redirectPicId != null) {
+            redirect += "?picId=" + redirectPicId;
+        }
+        return "redirect:" + redirect;
+    }
+
+    @PostMapping("/tasks/{id}/delete")
+    public String deleteTask(@PathVariable Long id, @RequestParam(required = false) Long redirectPicId) {
+        taskRepository.deleteById(id);
         String redirect = "/";
         if (redirectPicId != null) {
             redirect += "?picId=" + redirectPicId;

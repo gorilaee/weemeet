@@ -31,6 +31,12 @@ public class Task {
 
     private LocalDateTime updatedAt;
 
+    @Transient
+    private String statusName;
+
+    @Transient
+    private String statusBadgeStyle;
+
     @PrePersist
     @PreUpdate
     public void preUpdate() {
