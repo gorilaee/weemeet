@@ -9,5 +9,6 @@ import java.util.List;
 
 @Repository
 public interface TaskRepository extends JpaRepository<Task, Long> {
-    List<Task> findByUser(User user);
+    List<Task> findByUserOrderByTaskNumberAsc(User user);
+    List<Task> findAllByOrderByUser_NameAscTaskNumberAsc();
 }

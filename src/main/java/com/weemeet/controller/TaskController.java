@@ -30,12 +30,12 @@ public class TaskController {
         if (picId != null) {
             selectedUser = userRepository.findById(picId).orElse(null);
             if (selectedUser != null) {
-                tasks = taskRepository.findByUser(selectedUser);
+                tasks = taskRepository.findByUserOrderByTaskNumberAsc(selectedUser);
             } else {
-                tasks = taskRepository.findAll();
+                tasks = taskRepository.findAllByOrderByUser_NameAscTaskNumberAsc();
             }
         } else {
-            tasks = taskRepository.findAll();
+            tasks = taskRepository.findAllByOrderByUser_NameAscTaskNumberAsc();
         }
 
         model.addAttribute("tasks", tasks);

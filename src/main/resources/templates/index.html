@@ -123,7 +123,7 @@
 
     <!-- 3. Tasks List Table -->
     <div class="bg-white rounded-xl border border-zinc-200 shadow-sm overflow-hidden">
-      <div class="px-6 py-4 border-b border-zinc-200 flex items-center justify-between">
+      <div class="px-4 sm:px-6 py-4 border-b border-zinc-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
         <h2 class="font-semibold text-base" th:text="${selectedUser != null ? 'Tasks for ' + selectedUser.name : 'All Tasks & Progress'}">All Tasks & Progress</h2>
         <span class="text-xs text-zinc-500" th:text="${#lists.size(tasks) + ' tasks found'}">0 tasks</span>
       </div>
