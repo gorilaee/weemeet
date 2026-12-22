@@ -1,0 +1,15 @@
+# Build and target
+/target/
+!.mvn/wrapper/maven-wrapper.jar
+_build_plan/
+
+# IDE and OS files
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# Confidential local files
+notes.txt

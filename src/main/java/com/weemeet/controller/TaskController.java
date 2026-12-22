@@ -1,0 +1,84 @@
+package com.weemeet.controller;
+
+import com.weemeet.model.Task;
+import com.weemeet.model.User;
+import com.weemeet.repository.TaskRepository;
+import com.weemeet.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@Controller
+@RequestMapping("/")
+public class TaskController {
+
+    @Autowired
+    private TaskRepository taskRepository;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @GetMapping
+    public String index(@RequestParam(required = false) Long picId, Model model) {
+        List<User> users = userRepository.findAll();
+        List<Task> tasks;
+        User selectedUser = null;
+
+        if (picId != null) {
+            selectedUser = userRepository.findById(picId).orElse(null);
+            if (selectedUser != null) {
+                tasks = taskRepository.findByUser(selectedUser);
+            } else {
+                tasks = taskRepository.findAll();
+            }
+        } else {
+            tasks = taskRepository.findAll();
+        }
+
+        model.addAttribute("tasks", tasks);
+        model.addAttribute("users", users);
+        model.addAttribute("selectedUser", selectedUser);
+        model.addAttribute("newTask", new Task());
+        model.addAttribute("newUser", new User());
+        return "index";
+    }
+
+    @PostMapping("/tasks/save")
+    public String saveTask(@ModelAttribute Task task, @RequestParam Long userId) {
+        User user = userRepository.findById(userId).orElseThrow(() -> new IllegalArgumentException("Invalid user ID"));
+        task.setUser(user);
+        taskRepository.save(task);
+        return "redirect:/?picId=" + userId;
+    }
+
+    @PostMapping("/users/save")
+    public String saveUser(@ModelAttribute User user) {
+        userrepositorySave(user);
+        return "redirect:/";
+    }
+
+    private void userrepositorySave(User user) {
+        userRepository.save(user);
+    }
+
+    @PostMapping("/tasks/update-status")
+    public String updateTaskStatus(@RequestParam Long taskId,
+                                   @RequestParam Task.Status status,
+                                   @RequestParam(required = false) String notes,
+                                   @RequestParam(required = false) Long redirectPicId) {
+        Task task = taskRepository.findById(taskId).orElseThrow(() -> new IllegalArgumentException("Invalid task ID"));
+        task.setStatus(status);
+        if (notes != null) {
+            task.setNotes(notes);
+        }
+        taskRepository.save(task);
+        String redirect = "/";
+        if (redirectPicId != null) {
+            redirect += "?picId=" + redirectPicId;
+        }
+        return "redirect:" + redirect;
+    }
+}
