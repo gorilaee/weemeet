@@ -112,7 +112,7 @@
           <p class="text-xs text-zinc-500 mt-0.5" th:text="${#lists.size(tasks) + ' tasks found'}">0 tasks</p>
         </div>
         <!-- Select Option Filters (PIC & Progress) -->
-        <form method="get" action="/" class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+        <form method="get" th:action="@{/}" class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
           <select name="picId" onchange="this.form.submit()" class="rounded-lg border border-zinc-300 text-xs px-3 py-2 bg-white outline-none flex-1 sm:flex-none">
             <option value="">-- All PICs --</option>
             <option th:each="u : ${users}"
