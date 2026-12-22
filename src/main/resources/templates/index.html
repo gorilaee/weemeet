@@ -4,13 +4,13 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"/>
   <title>WeeMeet — Team Progress Tracker</title>
-  <link href="/css/font-face.css" rel="stylesheet" media="all"/>
+  <link th:href="@{/css/font-face.css}" rel="stylesheet" media="all"/>
   <link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
-  <link href="/vendor/fontawesome-7.3.1/css/all.min.css" rel="stylesheet" media="all"/>
-  <link href="/vendor/bootstrap-5.3.9.min.css" rel="stylesheet" media="all"/>
-  <link href="/vendor/css-hamburgers/hamburgers.min.css" rel="stylesheet" media="all"/>
-  <link href="/css/theme.css" rel="stylesheet" media="all"/>
-  <link href="/css/app.css" rel="stylesheet" media="all"/>
+  <link th:href="@{/vendor/fontawesome-7.3.1/css/all.min.css}" rel="stylesheet" media="all"/>
+  <link th:href="@{/vendor/bootstrap-5.3.9.min.css}" rel="stylesheet" media="all"/>
+  <link th:href="@{/vendor/css-hamburgers/hamburgers.min.css}" rel="stylesheet" media="all"/>
+  <link th:href="@{/css/theme.css}" rel="stylesheet" media="all"/>
+  <link th:href="@{/css/app.css}" rel="stylesheet" media="all"/>
 </head>
 <body class="app">
   <div class="page-wrapper">
@@ -158,14 +158,17 @@
                           </button>
                           <ul class="dropdown-menu shadow">
                             <li th:each="s : ${statuses}">
-                              <form th:action="@{/tasks/{id}/status(id=${t.id})}" method="post" class="d-inline">
+                              <form th:action="@{/tasks/update-status}" method="post" class="d-inline">
+                                <input type="hidden" name="taskId" th:value="${t.id}" />
                                 <input type="hidden" name="status" th:value="${s.code}" />
+                                <input type="hidden" name="redirectPicId" th:value="${selectedUser != null ? selectedUser.id : ''}" />
                                 <button type="submit" class="dropdown-item small" th:text="${s.name}">TODO</button>
                               </form>
                             </li>
                           </ul>
                         </div>
                         <form th:action="@{/tasks/{id}/delete(id=${t.id})}" method="post" onsubmit="return confirm('Delete this task?');" class="d-inline ms-1">
+                          <input type="hidden" name="redirectPicId" th:value="${selectedUser != null ? selectedUser.id : ''}" />
                           <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
                         </form>
                       </td>
@@ -184,7 +187,7 @@
     </div>
   </div>
 
-  <script src="/vendor/bootstrap-5.3.9.bundle.min.js"></script>
-  <script src="/js/main-vanilla.js"></script>
+  <script th:src="@{/vendor/bootstrap-5.3.9.bundle.min.js}"></script>
+  <script th:src="@{/js/main-vanilla.js}"></script>
 </body>
 </html>
