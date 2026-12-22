@@ -104,26 +104,32 @@
       <a th:href="@{/}" class="bg-white text-zinc-900 text-xs font-medium px-4 py-2 rounded-lg hover:bg-zinc-100 transition">Clear Filter</a>
     </div>
 
-    <!-- 3. Tasks List Table with Integrated PIC Filter -->
+    <!-- 3. Tasks List Table with Select Option Filters (PIC & Progress) -->
     <div class="bg-white rounded-xl border border-zinc-200 shadow-sm overflow-hidden">
-      <div class="px-4 sm:px-6 py-4 border-b border-zinc-200 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div class="px-4 sm:px-6 py-4 border-b border-zinc-200 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <div>
           <h2 class="font-semibold text-base" th:text="${selectedUser != null ? 'Tasks for ' + selectedUser.name : 'All Tasks & Progress'}">All Tasks & Progress</h2>
           <p class="text-xs text-zinc-500 mt-0.5" th:text="${#lists.size(tasks) + ' tasks found'}">0 tasks</p>
         </div>
-        <!-- Integrated PIC Filter Pills -->
-        <div class="flex items-center gap-1.5 flex-wrap">
-          <a th:href="@{/}"
-             class="px-3 py-1.5 rounded-lg text-xs font-medium border transition"
-             th:classappend="${selectedUser == null ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-700 border-zinc-300 hover:bg-zinc-100'}">
-             All PICs
-          </a>
-          <a th:each="u : ${users}"
-             th:href="@{/(picId=${u.id})}"
-             class="px-3 py-1.5 rounded-lg text-xs font-medium border transition"
-             th:classappend="${selectedUser != null && selectedUser.id == u.id ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-700 border-zinc-300 hover:bg-zinc-100'}"
-             th:text="${u.name}">PIC Name</a>
-        </div>
+        <!-- Select Option Filters (PIC & Progress) -->
+        <form method="get" action="/" class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+          <select name="picId" onchange="this.form.submit()" class="rounded-lg border border-zinc-300 text-xs px-3 py-2 bg-white outline-none flex-1 sm:flex-none">
+            <option value="">-- All PICs --</option>
+            <option th:each="u : ${users}"
+                    th:value="${u.id}"
+                    th:text="${u.name}"
+                    th:selected="${selectedUser != null && selectedUser.id == u.id}"></option>
+          </select>
+          <select name="status" onchange="this.form.submit()" class="rounded-lg border border-zinc-300 text-xs px-3 py-2 bg-white outline-none flex-1 sm:flex-none">
+            <option value="">-- All Progress Status --</option>
+            <option value="TODO" th:selected="${selectedStatus != null && selectedStatus.name() == 'TODO'}">TODO</option>
+            <option value="IN_PROGRESS" th:selected="${selectedStatus != null && selectedStatus.name() == 'IN_PROGRESS'}">IN_PROGRESS</option>
+            <option value="IN_REVIEW" th:selected="${selectedStatus != null && selectedStatus.name() == 'IN_REVIEW'}">IN_REVIEW</option>
+            <option value="DONE" th:selected="${selectedStatus != null && selectedStatus.name() == 'DONE'}">DONE</option>
+            <option value="HOLD" th:selected="${selectedStatus != null && selectedStatus.name() == 'HOLD'}">HOLD</option>
+          </select>
+          <a th:href="@{/}" class="text-xs text-zinc-600 hover:text-zinc-950 underline px-1 py-1">Reset</a>
+        </form>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">

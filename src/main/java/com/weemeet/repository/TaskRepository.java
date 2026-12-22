@@ -11,4 +11,6 @@ import java.util.List;
 public interface TaskRepository extends JpaRepository<Task, Long> {
     List<Task> findByUserOrderByTaskNumberAsc(User user);
     List<Task> findAllByOrderByUser_NameAscTaskNumberAsc();
+    List<Task> findByUserAndStatusOrderByTaskNumberAsc(User user, Task.Status status);
+    List<Task> findByStatusOrderByUser_NameAscTaskNumberAsc(Task.Status status);
 }

@@ -22,18 +22,29 @@ public class TaskController {
     private UserRepository userRepository;
 
     @GetMapping
-    public String index(@RequestParam(required = false) Long picId, Model model) {
+    public String index(@RequestParam(required = false) Long picId,
+                        @RequestParam(required = false) Task.Status status,
+                        Model model) {
         List<User> users = userRepository.findAll();
         List<Task> tasks;
         User selectedUser = null;
 
-        if (picId != null) {
+        if (picId != null && status != null) {
+            selectedUser = userRepository.findById(picId).orElse(null);
+            if (selectedUser != null) {
+                tasks = taskRepository.findByUserAndStatusOrderByTaskNumberAsc(selectedUser, status);
+            } else {
+                tasks = taskRepository.findByStatusOrderByUser_NameAscTaskNumberAsc(status);
+            }
+        } else if (picId != null) {
             selectedUser = userRepository.findById(picId).orElse(null);
             if (selectedUser != null) {
                 tasks = taskRepository.findByUserOrderByTaskNumberAsc(selectedUser);
             } else {
                 tasks = taskRepository.findAllByOrderByUser_NameAscTaskNumberAsc();
             }
+        } else if (status != null) {
+            tasks = taskRepository.findByStatusOrderByUser_NameAscTaskNumberAsc(status);
         } else {
             tasks = taskRepository.findAllByOrderByUser_NameAscTaskNumberAsc();
         }
@@ -41,6 +52,7 @@ public class TaskController {
         model.addAttribute("tasks", tasks);
         model.addAttribute("users", users);
         model.addAttribute("selectedUser", selectedUser);
+        model.addAttribute("selectedStatus", status);
         model.addAttribute("newTask", new Task());
         model.addAttribute("newUser", new User());
         return "index";
