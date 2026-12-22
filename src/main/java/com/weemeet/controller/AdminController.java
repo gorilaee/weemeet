@@ -25,18 +25,22 @@ public class AdminController {
     private TaskRepository taskRepository;
 
     @GetMapping
-    public String adminDashboard(Model model) {
+    public String adminRoot() {
+        return "redirect:/admin/users";
+    }
+
+    @GetMapping("/users")
+    public String manageUsers(Model model) {
         model.addAttribute("users", userRepository.findAll());
-        model.addAttribute("statuses", taskStatusRepository.findAllByOrderByDisplayOrderAsc());
         model.addAttribute("newUser", new User());
-        model.addAttribute("newStatus", new TaskStatus());
-        return "admin";
+        model.addAttribute("activeTab", "users");
+        return "admin/users";
     }
 
     @PostMapping("/users/save")
     public String saveUser(@ModelAttribute User user) {
         userRepository.save(user);
-        return "redirect:/admin";
+        return "redirect:/admin/users";
     }
 
     @PostMapping("/users/delete/{id}")
@@ -47,7 +51,15 @@ public class AdminController {
             taskRepository.deleteByUser(user);
             userRepository.delete(user);
         }
-        return "redirect:/admin";
+        return "redirect:/admin/users";
+    }
+
+    @GetMapping("/statuses")
+    public String manageStatuses(Model model) {
+        model.addAttribute("statuses", taskStatusRepository.findAllByOrderByDisplayOrderAsc());
+        model.addAttribute("newStatus", new TaskStatus());
+        model.addAttribute("activeTab", "statuses");
+        return "admin/statuses";
     }
 
     @PostMapping("/statuses/save")
@@ -65,12 +77,12 @@ public class AdminController {
             taskStatus.setDisplayOrder(10);
         }
         taskStatusRepository.save(taskStatus);
-        return "redirect:/admin";
+        return "redirect:/admin/statuses";
     }
 
     @PostMapping("/statuses/delete/{id}")
     public String deleteStatus(@PathVariable Long id) {
         taskStatusRepository.deleteById(id);
-        return "redirect:/admin";
+        return "redirect:/admin/statuses";
     }
 }

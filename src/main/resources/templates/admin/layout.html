@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title th:text="${pageTitle != null ? pageTitle : 'WeeMeet Admin Dashboard'}">WeeMeet Admin</title>
+  <link rel="stylesheet" th:href="@{/css/styles.css}" />
+</head>
+<body class="bg-zinc-50 text-zinc-900 antialiased min-h-screen flex flex-col md:flex-row">
+
+  <!-- Sidebar Navigation -->
+  <aside class="w-full md:w-64 bg-white border-b md:border-b-0 md:border-r border-zinc-200 p-6 flex flex-col justify-between shrink-0">
+    <div class="space-y-6">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-zinc-900 text-white flex items-center justify-center font-bold text-lg">W</div>
+        <div>
+          <h1 class="font-bold text-base tracking-tight">WeeMeet Admin</h1>
+          <p class="text-xs text-zinc-500">Configuration Panel</p>
+        </div>
+      </div>
+
+      <nav class="space-y-1">
+        <a th:href="@{/admin/users}"
+           th:class="${activeTab == 'users' ? 'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium bg-zinc-900 text-white' : 'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-600 hover:bg-zinc-100 transition'}">
+          <span>👥 Team Members (PICs)</span>
+        </a>
+        <a th:href="@{/admin/statuses}"
+           th:class="${activeTab == 'statuses' ? 'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium bg-zinc-900 text-white' : 'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-600 hover:bg-zinc-100 transition'}">
+          <span>🏷️ Task Statuses</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="pt-6 border-t border-zinc-200 mt-6">
+      <a th:href="@{/}" class="flex items-center justify-center gap-2 w-full px-3 py-2 rounded-lg text-xs font-medium border border-zinc-300 bg-white hover:bg-zinc-100 transition text-zinc-800">
+        <span>← Back to Meeting App</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <div class="flex-1 flex flex-col min-w-0 overflow-y-auto">
+    <header class="bg-white border-b border-zinc-200 px-6 py-4 flex items-center justify-between sticky top-0 z-10 shadow-sm">
+      <h2 class="text-lg font-bold text-zinc-900" th:text="${headerTitle != null ? headerTitle : 'Dashboard'}">Dashboard</h2>
+      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">Admin Mode</span>
+    </header>
+
+    <main class="p-6 md:p-8 space-y-8 flex-1" th:replace="${content}">
+      <!-- Content injected here -->
+    </main>
+  </div>
+
+</body>
+</html>
