@@ -94,23 +94,6 @@
       </div>
     </div>
 
-    <!-- 2. Team Member (PIC) Filter Badges Section -->
-    <div class="bg-white rounded-xl border border-zinc-200 p-6 shadow-sm">
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="text-base font-semibold">Filter by Team Member (PIC)</h2>
-        <span class="text-xs text-zinc-500">Click a badge to filter tasks</span>
-      </div>
-      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-3">
-        <a th:each="u : ${users}"
-           th:href="@{/(picId=${u.id})}"
-           class="p-3 rounded-xl border transition text-left flex flex-col justify-between"
-           th:classappend="${selectedUser != null && selectedUser.id == u.id ? 'border-zinc-900 bg-zinc-900 text-white shadow' : 'border-zinc-200 hover:border-zinc-400 bg-white text-zinc-900'}">
-          <span class="text-sm font-normal truncate" th:text="${u.name}">Mas Joko</span>
-          <span class="text-[10px] uppercase tracking-wider mt-1 opacity-75 font-medium truncate" th:text="${u.role}">MEMBER</span>
-        </a>
-      </div>
-    </div>
-
     <!-- Selected PIC Detailed View Header (if filtered) -->
     <div th:if="${selectedUser != null}" class="bg-zinc-900 text-white rounded-xl p-6 shadow-sm flex items-center justify-between">
       <div>
@@ -121,11 +104,26 @@
       <a th:href="@{/}" class="bg-white text-zinc-900 text-xs font-medium px-4 py-2 rounded-lg hover:bg-zinc-100 transition">Clear Filter</a>
     </div>
 
-    <!-- 3. Tasks List Table -->
+    <!-- 3. Tasks List Table with Integrated PIC Filter -->
     <div class="bg-white rounded-xl border border-zinc-200 shadow-sm overflow-hidden">
-      <div class="px-4 sm:px-6 py-4 border-b border-zinc-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-        <h2 class="font-semibold text-base" th:text="${selectedUser != null ? 'Tasks for ' + selectedUser.name : 'All Tasks & Progress'}">All Tasks & Progress</h2>
-        <span class="text-xs text-zinc-500" th:text="${#lists.size(tasks) + ' tasks found'}">0 tasks</span>
+      <div class="px-4 sm:px-6 py-4 border-b border-zinc-200 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-semibold text-base" th:text="${selectedUser != null ? 'Tasks for ' + selectedUser.name : 'All Tasks & Progress'}">All Tasks & Progress</h2>
+          <p class="text-xs text-zinc-500 mt-0.5" th:text="${#lists.size(tasks) + ' tasks found'}">0 tasks</p>
+        </div>
+        <!-- Integrated PIC Filter Pills -->
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <a th:href="@{/}"
+             class="px-3 py-1.5 rounded-lg text-xs font-medium border transition"
+             th:classappend="${selectedUser == null ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-700 border-zinc-300 hover:bg-zinc-100'}">
+             All PICs
+          </a>
+          <a th:each="u : ${users}"
+             th:href="@{/(picId=${u.id})}"
+             class="px-3 py-1.5 rounded-lg text-xs font-medium border transition"
+             th:classappend="${selectedUser != null && selectedUser.id == u.id ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-700 border-zinc-300 hover:bg-zinc-100'}"
+             th:text="${u.name}">PIC Name</a>
+        </div>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
