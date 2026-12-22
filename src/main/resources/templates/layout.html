@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="html(pageTitle, headerTitle, activeTab, content)">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"/>
+  <title th:text="${pageTitle != null ? pageTitle : 'WeeMeet — Team Progress & Meeting Noteker'}">WeeMeet</title>
+  <link th:href="@{/css/font-face.css}" rel="stylesheet" media="all"/>
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+  <link th:href="@{/vendor/fontawesome-7.3.1/css/all.min.css}" rel="stylesheet" media="all"/>
+  <link th:href="@{/vendor/bootstrap-5.3.9.min.css}" rel="stylesheet" media="all"/>
+  <link th:href="@{/vendor/css-hamburgers/hamburgers.min.css}" rel="stylesheet" media="all"/>
+  <link th:href="@{/css/theme.css}" rel="stylesheet" media="all"/>
+  <link th:href="@{/css/app.css}" rel="stylesheet" media="all"/>
+</head>
+<body class="app">
+  <div class="page-wrapper">
+    <!-- HEADER MOBILE -->
+    <header class="header-mobile d-block d-lg-none">
+      <div class="header-mobile__bar">
+        <div class="container-fluid">
+          <div class="header-mobile-inner">
+            <a class="logo text-decoration-none" th:href="@{/}">
+              <span class="fw-bold fs-6 text-dark">🚀 WeeMeet</span>
+            </a>
+            <button class="hamburger hamburger--slider js-hamburger" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMobile">
+              <span class="hamburger-box">
+                <span class="hamburger-inner"></span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <nav class="navbar-mobile collapse" id="navbarMobile">
+        <div class="container-fluid">
+          <ul class="navbar-mobile__list list-unstyled py-2">
+            <li><a th:href="@{/}" class="py-2 d-block"><i class="fa-solid fa-tachometer-alt me-2"></i> Meeting Dashboard</a></li>
+            <li><a th:href="@{/admin}" class="py-2 d-block"><i class="fa-solid fa-gear me-2"></i> Admin Dashboard</a></li>
+            <li><a th:href="@{/admin/users}" class="py-2 d-block"><i class="fa-solid fa-users me-2"></i> Team Members (PICs)</a></li>
+            <li><a th:href="@{/admin/statuses}" class="py-2 d-block"><i class="fa-solid fa-tags me-2"></i> Task Statuses</a></li>
+          </ul>
+        </div>
+      </nav>
+    </header>
+    <!-- END HEADER MOBILE -->
+
+    <!-- MENU SIDEBAR -->
+    <aside class="menu-sidebar d-none d-lg-block" id="main-sidebar">
+      <div class="logo">
+        <a th:href="@{/}" class="logo-link text-decoration-none d-flex align-items-center">
+          <span class="badge bg-primary text-white p-2 me-2 fs-6">W</span>
+          <span class="logo-text fw-bold fs-6 text-dark">WeeMeet Tracker</span>
+        </a>
+      </div>
+      <div class="menu-sidebar__content js-scrollbar1">
+        <nav class="navbar-sidebar">
+          <ul class="list-unstyled navbar__list">
+            <li th:classappend="${activeTab == 'dashboard'} ? 'active' : ''">
+              <a th:href="@{/}"><i class="fa-solid fa-tachometer-alt"></i> Meeting Dashboard</a>
+            </li>
+            <li th:classappend="${activeTab == 'admin-home' || activeTab == 'users' || activeTab == 'statuses'} ? 'active' : ''">
+              <a th:href="@{/admin}"><i class="fa-solid fa-gear"></i> Admin Dashboard</a>
+            </li>
+            <li class="ps-3" th:classappend="${activeTab == 'users'} ? 'active' : ''" th:if="${activeTab == 'admin-home' || activeTab == 'users' || activeTab == 'statuses'}">
+              <a th:href="@{/admin/users}"><i class="fa-solid fa-users"></i> Team Members</a>
+            </li>
+            <li class="ps-3" th:classappend="${activeTab == 'statuses'} ? 'active' : ''" th:if="${activeTab == 'admin-home' || activeTab == 'users' || activeTab == 'statuses'}">
+              <a th:href="@{/admin/statuses}"><i class="fa-solid fa-tags"></i> Task Statuses</a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </aside>
+    <!-- END MENU SIDEBAR -->
+
+    <!-- PAGE CONTAINER -->
+    <div class="page-container">
+      <!-- HEADER DESKTOP -->
+      <header class="header-desktop">
+        <div class="section__content section__content--p30">
+          <div class="container-fluid">
+            <div class="header-wrap d-flex justify-content-between align-items-center py-2">
+              <h3 class="title-3 m-0 fs-6 fw-bold text-dark" th:text="${headerTitle != null ? headerTitle : 'Meeting & Progress Tracker'}">Dashboard</h3>
+              <div class="header-button d-flex align-items-center gap-2">
+                <a th:if="${activeTab == 'dashboard'}" th:href="@{/admin}" class="btn btn-sm btn-outline-dark fw-semibold">
+                  <i class="fa-solid fa-gear me-1"></i> Admin Dashboard
+                </a>
+                <a th:if="${activeTab != 'dashboard'}" th:href="@{/}" class="btn btn-sm btn-outline-dark fw-semibold">
+                  <i class="fa-solid fa-arrow-left me-1"></i> Back to Meeting Dashboard
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+      <!-- HEADER DESKTOP-->
+
+      <!-- MAIN CONTENT -->
+      <div class="main-content">
+        <div class="section__content section__content--p30">
+          <div class="container-fluid" th:insert="${content}">
+            <!-- Content injected here -->
+          </div>
+        </div>
+      </div>
+      <!-- END MAIN CONTENT -->
+    </div>
+    <!-- END PAGE CONTAINER -->
+  </div>
+
+  <!-- Global Theme Confirmation Modal -->
+  <div class="modal fade" id="weemeetConfirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content shadow-lg border-0">
+        <div class="modal-header bg-dark text-white py-3">
+          <h5 class="modal-title fw-bold fs-6" id="confirmModalLabel"><i class="fa-solid fa-triangle-exclamation text-warning me-2"></i> Action Confirmation Required</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <p id="confirmModalText" class="text-secondary mb-0 fs-6 lh-base">Are you sure you want to proceed with this action?</p>
+        </div>
+        <div class="modal-footer bg-light py-2">
+          <button type="button" class="btn btn-sm btn-secondary px-3" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" id="confirmModalBtn" class="btn btn-sm btn-dark px-4 fw-semibold">Yes, Proceed</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script th:src="@{/vendor/bootstrap-5.3.9.bundle.min.js}"></script>
+  <script th:src="@{/js/main-vanilla.js}"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const modalEl = document.getElementById('weemeetConfirmModal');
+      if (!modalEl) return;
+      const confirmModal = new bootstrap.Modal(modalEl);
+      const modalText = document.getElementById('confirmModalText');
+      const confirmBtn = document.getElementById('confirmModalBtn');
+      let pendingFormToSubmit = null;
+
+      document.addEventListener('submit', function(e) {
+        const form = e.target;
+        if (form.classList.contains('needs-confirmation')) {
+          e.preventDefault();
+          pendingFormToSubmit = form;
+          let msg = form.getAttribute('data-confirm-message');
+          const actionType = form.getAttribute('data-action-type');
+          if (!msg && actionType === 'update-status') {
+            const num = form.getAttribute('data-task-num');
+            const title = form.getAttribute('data-task-title');
+            const curStatus = form.getAttribute('data-current-status');
+            const curBadge = form.getAttribute('data-current-badge');
+            const newStatus = form.getAttribute('data-new-status');
+            const newBadge = form.getAttribute('data-new-badge');
+            msg = `You are about to update status for <strong>Task #${num}</strong> ("${title}").<br/><br/>Status transition: <span class="badge ${curBadge}">${curStatus}</span> <i class="fa-solid fa-arrow-right mx-1"></i> <span class="badge ${newBadge}">${newStatus}</span>.<br/><br/>Do you want to confirm this change?`;
+          } else if (!msg && actionType === 'delete-task') {
+            const num = form.getAttribute('data-task-num');
+            const title = form.getAttribute('data-task-title');
+            msg = `You are about to permanently delete <strong>Task #${num}</strong> ("${title}").<br/><br/><span class='text-danger fw-bold'>Warning:</span> This action cannot be undone. All notes and tracking records for this task will be removed.`;
+          }
+          if (!msg) {
+            msg = 'Are you sure you want to proceed with this action?';
+          }
+          modalText.innerHTML = msg;
+          if (form.action.includes('delete') || actionType === 'delete-task' || form.classList.contains('btn-danger')) {
+            confirmBtn.className = 'btn btn-sm btn-danger px-4 fw-semibold';
+            confirmBtn.innerHTML = '<i class="fa-solid fa-trash me-1"></i> Yes, Delete Permanently';
+          } else {
+            confirmBtn.className = 'btn btn-sm btn-dark px-4 fw-semibold';
+            confirmBtn.innerHTML = '<i class="fa-solid fa-check me-1"></i> Yes, Confirm Update';
+          }
+          confirmModal.show();
+        }
+      });
+
+      confirmBtn.addEventListener('click', function() {
+        if (pendingFormToSubmit) {
+          const form = pendingFormToSubmit;
+          pendingFormToSubmit = null;
+          confirmModal.hide();
+          form.submit();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

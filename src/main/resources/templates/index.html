@@ -1,193 +1,161 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:include="layout :: html(pageTitle='WeeMeet — Team Progress Tracker', headerTitle='Real-Time Meeting & Task Tracker', activeTab='dashboard', content=~{::section})">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"/>
   <title>WeeMeet — Team Progress Tracker</title>
-  <link th:href="@{/css/font-face.css}" rel="stylesheet" media="all"/>
-  <link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
-  <link th:href="@{/vendor/fontawesome-7.3.1/css/all.min.css}" rel="stylesheet" media="all"/>
-  <link th:href="@{/vendor/bootstrap-5.3.9.min.css}" rel="stylesheet" media="all"/>
-  <link th:href="@{/vendor/css-hamburgers/hamburgers.min.css}" rel="stylesheet" media="all"/>
-  <link th:href="@{/css/theme.css}" rel="stylesheet" media="all"/>
-  <link th:href="@{/css/app.css}" rel="stylesheet" media="all"/>
 </head>
-<body class="app">
-  <div class="page-wrapper">
-    <!-- HEADER DESKTOP / TOPBAR -->
-    <header class="header-desktop bg-white border-bottom shadow-sm">
-      <div class="section__content section__content--p30">
-        <div class="container-fluid">
-          <div class="header-wrap d-flex justify-content-between align-items-center py-3">
-            <div class="d-flex align-items-center gap-3">
-              <span class="badge bg-dark text-white p-2 fs-6">W</span>
-              <div>
-                <h4 class="m-0 fw-bold text-dark">WeeMeet Team Progress</h4>
-                <small class="text-muted">Real-Time Meeting & Task Tracker</small>
-              </div>
-            </div>
-            <div class="d-flex align-items-center gap-3">
-              <a th:href="@{/admin}" class="btn btn-sm btn-outline-dark"><i class="fa-solid fa-gear me-1"></i> Admin Dashboard</a>
-              <span class="badge bg-success">Online (CoolAdmin Theme)</span>
-            </div>
+<body>
+  <section>
+    <!-- 1. Add Task Form -->
+    <div class="row justify-content-center mb-5">
+      <div class="col-12 col-md-8 col-lg-6">
+        <div class="card shadow-sm border-0">
+          <div class="card-header bg-white py-3">
+            <h5 class="card-title mb-0 fw-bold text-dark"><i class="fa-solid fa-plus-circle me-2"></i> Add New Task</h5>
           </div>
-        </div>
-      </div>
-    </header>
-
-    <!-- MAIN CONTENT -->
-    <div class="main-content py-4">
-      <div class="section__content section__content--p30">
-        <div class="container-fluid">
-
-          <!-- 1. Add Task Form -->
-          <div class="row justify-content-center mb-5">
-            <div class="col-12 col-md-8 col-lg-6">
-              <div class="card shadow-sm border-0">
-                <div class="card-header bg-white py-3">
-                  <h5 class="card-title mb-0 fw-bold text-dark"><i class="fa-solid fa-plus-circle me-2"></i> Add New Task</h5>
-                </div>
-                <div class="card-body">
-                  <form th:action="@{/tasks/save}" method="post" th:object="${newTask}">
-                    <div class="mb-3">
-                      <label class="form-label fw-semibold small text-muted">Select PIC (User)</label>
-                      <select name="userId" class="form-select" required>
-                        <option value="">-- Choose PIC --</option>
-                        <option th:each="u : ${users}"
-                                th:value="${u.id}"
-                                th:text="${u.name}"
-                                th:selected="${selectedUser != null && selectedUser.id == u.id}"></option>
-                      </select>
-                    </div>
-                    <div class="mb-3">
-                      <label class="form-label fw-semibold small text-muted">Task Number</label>
-                      <input type="number" th:field="*{taskNumber}" class="form-control" placeholder="1" required />
-                    </div>
-                    <div class="mb-3">
-                      <label class="form-label fw-semibold small text-muted">Task Title / Description</label>
-                      <textarea th:field="*{title}" rows="2" class="form-control" placeholder="Describe task..." required></textarea>
-                    </div>
-                    <div class="mb-3">
-                      <label class="form-label fw-semibold small text-muted">Initial Status</label>
-                      <select th:field="*{status}" class="form-select">
-                        <option th:each="s : ${statuses}" th:value="${s.code}" th:text="${s.name}">TODO</option>
-                      </select>
-                    </div>
-                    <div class="mb-3">
-                      <label class="form-label fw-semibold small text-muted">Initial Notes</label>
-                      <input type="text" th:field="*{notes}" class="form-control" placeholder="Optional notes..." />
-                    </div>
-                    <button type="submit" class="btn btn-dark w-100 fw-semibold">Save Task</button>
-                  </form>
-                </div>
+          <div class="card-body">
+            <form th:action="@{/tasks/save}" method="post" th:object="${newTask}">
+              <div class="mb-3">
+                <label class="form-label fw-semibold small text-muted">Select PIC (User)</label>
+                <select name="userId" class="form-select" required>
+                  <option value="">-- Choose PIC --</option>
+                  <option th:each="u : ${users}"
+                          th:value="${u.id}"
+                          th:text="${u.name}"
+                          th:selected="${selectedUser != null && selectedUser.id == u.id}"></option>
+                </select>
               </div>
-            </div>
-          </div>
-
-          <!-- Selected PIC Header (if filtered) -->
-          <div th:if="${selectedUser != null}" class="alert alert-dark d-flex justify-content-between align-items-center mb-4 p-4 shadow-sm">
-            <div>
-              <small class="text-uppercase text-muted fw-semibold">Detailed View for PIC</small>
-              <h3 class="fw-bold text-white mb-1" th:text="${selectedUser.name}">Mas Joko</h3>
-              <p class="text-light mb-0 small" th:text="${selectedUser.email + ' · Role: ' + selectedUser.role}">email@weemeet.internal</p>
-            </div>
-            <a th:href="@{/}" class="btn btn-light btn-sm fw-semibold">Clear Filter</a>
-          </div>
-
-          <!-- 3. Tasks List Table with Filters -->
-          <div class="card shadow-sm border-0 mb-5">
-            <div class="card-header bg-white py-3 d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
-              <div>
-                <h5 class="card-title mb-0 fw-bold text-dark" th:text="${selectedUser != null ? 'Tasks for ' + selectedUser.name : 'All Tasks & Progress'}">All Tasks & Progress</h5>
-                <small class="text-muted" th:text="${#lists.size(tasks) + ' tasks found'}">0 tasks</small>
+              <div class="mb-3">
+                <label class="form-label fw-semibold small text-muted">Task Number</label>
+                <input type="number" th:field="*{taskNumber}" class="form-control" placeholder="1" required />
               </div>
-              <form method="get" th:action="@{/}" class="row g-2 align-items-center w-100 w-lg-auto">
-                <div class="col-12 col-sm-4">
-                  <select name="picId" onchange="this.form.submit()" class="form-select form-select-sm">
-                    <option value="">-- All PICs --</option>
-                    <option th:each="u : ${users}"
-                            th:value="${u.id}"
-                            th:text="${u.name}"
-                            th:selected="${selectedUser != null && selectedUser.id == u.id}"></option>
-                  </select>
-                </div>
-                <div class="col-12 col-sm-4">
-                  <select name="status" onchange="this.form.submit()" class="form-select form-select-sm">
-                    <option value="">-- All Statuses --</option>
-                    <option th:each="s : ${statuses}"
-                            th:value="${s.code}"
-                            th:text="${s.name}"
-                            th:selected="${selectedStatus != null && selectedStatus == s.code}"></option>
-                  </select>
-                </div>
-                <div class="col-12 col-sm-4">
-                  <a th:href="@{/}" class="btn btn-outline-secondary btn-sm w-100">Reset Filter</a>
-                </div>
-              </form>
-            </div>
-            <div class="card-body p-0">
-              <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                  <thead class="table-light">
-                    <tr>
-                      <th class="ps-3">PIC</th>
-                      <th>No.</th>
-                      <th>Task Description</th>
-                      <th>Status</th>
-                      <th>Notes</th>
-                      <th class="text-end pe-3">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr th:each="t : ${tasks}">
-                      <td class="ps-3 fw-semibold">
-                        <a th:href="@{/(picId=${t.user.id})}" class="text-decoration-none" th:text="${t.user.name}">PIC</a>
-                      </td>
-                      <td>
-                        <span class="badge bg-light text-dark border" th:text="${t.taskNumber}">1</span>
-                      </td>
-                      <td th:text="${t.title}" style="max-width: 250px;">Task Title</td>
-                      <td>
-                        <span class="badge" th:classappend="${t.statusBadgeStyle}" th:text="${t.statusName}">TODO</span>
-                      </td>
-                      <td class="text-muted small" th:text="${t.notes}">Notes</td>
-                      <td class="text-end pe-3">
-                        <div class="dropdown d-inline-block">
-                          <button class="btn btn-sm btn-light border dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                            Update
-                          </button>
-                          <ul class="dropdown-menu shadow">
-                            <li th:each="s : ${statuses}">
-                              <form th:action="@{/tasks/update-status}" method="post" class="d-inline">
-                                <input type="hidden" name="taskId" th:value="${t.id}" />
-                                <input type="hidden" name="status" th:value="${s.code}" />
-                                <input type="hidden" name="redirectPicId" th:value="${selectedUser != null ? selectedUser.id : ''}" />
-                                <button type="submit" class="dropdown-item small" th:text="${s.name}">TODO</button>
-                              </form>
-                            </li>
-                          </ul>
-                        </div>
-                        <form th:action="@{/tasks/{id}/delete(id=${t.id})}" method="post" onsubmit="return confirm('Delete this task?');" class="d-inline ms-1">
-                          <input type="hidden" name="redirectPicId" th:value="${selectedUser != null ? selectedUser.id : ''}" />
-                          <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
-                        </form>
-                      </td>
-                    </tr>
-                    <tr th:if="${#lists.isEmpty(tasks)}">
-                      <td colspan="6" class="text-center py-5 text-muted">No tasks recorded yet. Add one above!</td>
-                    </tr>
-                  </tbody>
-                </table>
+              <div class="mb-3">
+                <label class="form-label fw-semibold small text-muted">Task Title / Description</label>
+                <textarea th:field="*{title}" rows="2" class="form-control" placeholder="Describe task..." required></textarea>
               </div>
-            </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold small text-muted">Initial Status</label>
+                <select th:field="*{status}" class="form-select">
+                  <option th:each="s : ${statuses}" th:value="${s.code}" th:text="${s.name}">TODO</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold small text-muted">Initial Notes</label>
+                <input type="text" th:field="*{notes}" class="form-control" placeholder="Optional notes..." />
+              </div>
+              <button type="submit" class="btn btn-dark w-100 fw-semibold">Save Task</button>
+            </form>
           </div>
-
         </div>
       </div>
     </div>
-  </div>
 
-  <script th:src="@{/vendor/bootstrap-5.3.9.bundle.min.js}"></script>
-  <script th:src="@{/js/main-vanilla.js}"></script>
+    <!-- Selected PIC Header (if filtered) -->
+    <div th:if="${selectedUser != null}" class="alert alert-dark d-flex justify-content-between align-items-center mb-4 p-4 shadow-sm">
+      <div>
+        <small class="text-uppercase text-muted fw-semibold">Detailed View for PIC</small>
+        <h3 class="fw-bold text-white mb-1" th:text="${selectedUser.name}">Mas Joko</h3>
+        <p class="text-light mb-0 small" th:text="${selectedUser.email + ' · Role: ' + selectedUser.role}">email@weemeet.internal</p>
+      </div>
+      <a th:href="@{/}" class="btn btn-light btn-sm fw-semibold">Clear Filter</a>
+    </div>
+
+    <!-- 3. Tasks List Table with Filters -->
+    <div class="card shadow-sm border-0 mb-5">
+      <div class="card-header bg-white py-3 d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+        <div>
+          <h5 class="card-title mb-0 fw-bold text-dark" th:text="${selectedUser != null ? 'Tasks for ' + selectedUser.name : 'All Tasks & Progress'}">All Tasks & Progress</h5>
+          <small class="text-muted" th:text="${#lists.size(tasks) + ' tasks found'}">0 tasks</small>
+        </div>
+        <form method="get" th:action="@{/}" class="row g-2 align-items-center w-100 w-lg-auto">
+          <div class="col-12 col-sm-4">
+            <select name="picId" onchange="this.form.submit()" class="form-select form-select-sm">
+              <option value="">-- All PICs --</option>
+              <option th:each="u : ${users}"
+                      th:value="${u.id}"
+                      th:text="${u.name}"
+                      th:selected="${selectedUser != null && selectedUser.id == u.id}"></option>
+            </select>
+          </div>
+          <div class="col-12 col-sm-4">
+            <select name="status" onchange="this.form.submit()" class="form-select form-select-sm">
+              <option value="">-- All Statuses --</option>
+              <option th:each="s : ${statuses}"
+                      th:value="${s.code}"
+                      th:text="${s.name}"
+                      th:selected="${selectedStatus != null && selectedStatus == s.code}"></option>
+            </select>
+          </div>
+          <div class="col-12 col-sm-4">
+            <a th:href="@{/}" class="btn btn-outline-secondary btn-sm w-100">Reset Filter</a>
+          </div>
+        </form>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-3">PIC</th>
+                <th>No.</th>
+                <th>Task Description</th>
+                <th>Status</th>
+                <th>Notes</th>
+                <th class="text-end pe-3">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="t : ${tasks}">
+                <td class="ps-3 fw-semibold">
+                  <a th:href="@{/(picId=${t.user.id})}" class="text-decoration-none" th:text="${t.user.name}">PIC</a>
+                </td>
+                <td>
+                  <span class="badge bg-light text-dark border" th:text="${t.taskNumber}">1</span>
+                </td>
+                <td th:text="${t.title}" style="max-width: 250px;">Task Title</td>
+                <td>
+                  <span class="badge" th:classappend="${t.statusBadgeStyle}" th:text="${t.statusName}">TODO</span>
+                </td>
+                <td class="text-muted small" th:text="${t.notes}">Notes</td>
+                <td class="text-end pe-3">
+                  <div class="dropdown d-inline-block">
+                    <button class="btn btn-sm btn-light border dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                      Update
+                    </button>
+                    <ul class="dropdown-menu shadow">
+                      <li th:each="s : ${statuses}">
+                        <form th:action="@{/tasks/update-status}" method="post" class="d-inline needs-confirmation"
+                              data-action-type="update-status"
+                              th:data-task-num="${t.taskNumber}"
+                              th:data-task-title="${t.title}"
+                              th:data-current-status="${t.statusName}"
+                              th:data-current-badge="${t.statusBadgeStyle}"
+                              th:data-new-status="${s.name}"
+                              th:data-new-badge="${s.badgeStyle}">
+                          <input type="hidden" name="taskId" th:value="${t.id}" />
+                          <input type="hidden" name="status" th:value="${s.code}" />
+                          <input type="hidden" name="redirectPicId" th:value="${selectedUser != null ? selectedUser.id : ''}" />
+                          <button type="submit" class="dropdown-item small" th:text="${s.name}">TODO</button>
+                        </form>
+                      </li>
+                    </ul>
+                  </div>
+                  <form th:action="@{/tasks/{id}/delete(id=${t.id})}" method="post" class="d-inline needs-confirmation ms-1"
+                        data-action-type="delete-task"
+                        th:data-task-num="${t.taskNumber}"
+                        th:data-task-title="${t.title}">
+                    <input type="hidden" name="redirectPicId" th:value="${selectedUser != null ? selectedUser.id : ''}" />
+                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
+                  </form>
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(tasks)}">
+                <td colspan="6" class="text-center py-5 text-muted">No tasks recorded yet. Add one above!</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
 </body>
 </html>

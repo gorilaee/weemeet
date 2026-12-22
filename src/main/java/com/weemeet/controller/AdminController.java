@@ -25,8 +25,9 @@ public class AdminController {
     private TaskRepository taskRepository;
 
     @GetMapping
-    public String adminRoot() {
-        return "redirect:/admin/users";
+    public String adminRoot(Model model) {
+        model.addAttribute("activeTab", "admin-home");
+        return "admin/index";
     }
 
     @GetMapping("/users")
@@ -86,8 +87,8 @@ public class AdminController {
         if (taskStatus.getName() == null || taskStatus.getName().isEmpty()) {
             taskStatus.setName(taskStatus.getCode());
         }
-        if (taskStatus.getBadgeStyle() == null || taskStatus.getBadgeStyle().isEmpty()) {
-            taskStatus.setBadgeStyle("bg-zinc-100 text-zinc-800");
+        if (taskStatus.getBadgeStyle() == null || taskStatus.getBadgeStyle().isEmpty() || taskStatus.getBadgeStyle().contains("zinc")) {
+            taskStatus.setBadgeStyle("bg-secondary text-white");
         }
         if (taskStatus.getDisplayOrder() == null) {
             taskStatus.setDisplayOrder(10);

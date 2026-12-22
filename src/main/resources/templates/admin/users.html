@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" th:include="admin/layout :: html(pageTitle='Manage Team Members', headerTitle='Team Members (PICs) Management', content=~{::section})">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:include="layout :: html(pageTitle='Manage Team Members', headerTitle='Team Members (PICs) Management', activeTab='users', content=~{::section})">
 <head>
   <title>Manage Team Members</title>
 </head>
@@ -65,10 +65,12 @@
                     <span class="badge bg-secondary" th:text="${u.role}">MEMBER</span>
                   </td>
                   <td class="text-end pe-3">
-                    <a th:href="@{/admin/users(editId=${u.id})}" class="btn btn-sm btn-primary me-1"><i class="fa-solid fa-pen-to-square"></i> Edit</a>
-                    <form th:action="@{/admin/users/delete/{id}(id=${u.id})}" method="post" onsubmit="return confirm('Delete this user and all their associated tasks?');" class="d-inline">
-                      <button type="submit" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i> Delete</button>
-                    </form>
+                    <div class="d-inline-flex gap-1 align-items-center">
+                      <a th:href="@{/admin/users(editId=${u.id})}" class="btn btn-sm btn-outline-primary px-2 py-1"><i class="fa-solid fa-pen-to-square"></i> Edit</a>
+                      <form th:action="@{/admin/users/delete/{id}(id=${u.id})}" method="post" class="d-inline needs-confirmation" th:data-confirm-message="${'You are about to permanently delete team member <strong>' + u.name + '</strong> (' + u.email + ', Role: ' + u.role + ').<br/><br/><span class=\'text-danger fw-bold\'>Warning:</span> All tasks assigned to this team member will also be permanently deleted from the database.'}">
+                        <button type="submit" class="btn btn-sm btn-outline-danger px-2 py-1"><i class="fa-solid fa-trash"></i> Delete</button>
+                      </form>
+                    </div>
                   </td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(users)}">

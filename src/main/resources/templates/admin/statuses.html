@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" th:include="admin/layout :: html(pageTitle='Manage Task Statuses', headerTitle='Task Statuses Management', content=~{::section})">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:include="layout :: html(pageTitle='Manage Task Statuses', headerTitle='Task Statuses Management', activeTab='statuses', content=~{::section})">
 <head>
   <title>Manage Task Statuses</title>
 </head>
@@ -70,10 +70,12 @@
                     <span class="badge" th:classappend="${s.badgeStyle}" th:text="${s.name}">Badge</span>
                   </td>
                   <td class="text-end pe-3">
-                    <a th:href="@{/admin/statuses(editId=${s.id})}" class="btn btn-sm btn-primary me-1"><i class="fa-solid fa-pen-to-square"></i> Edit</a>
-                    <form th:action="@{/admin/statuses/delete/{id}(id=${s.id})}" method="post" onsubmit="return confirm('Delete this status option?');" class="d-inline">
-                      <button type="submit" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i> Delete</button>
-                    </form>
+                    <div class="d-inline-flex gap-1 align-items-center">
+                      <a th:href="@{/admin/statuses(editId=${s.id})}" class="btn btn-sm btn-outline-primary px-2 py-1"><i class="fa-solid fa-pen-to-square"></i> Edit</a>
+                      <form th:action="@{/admin/statuses/delete/{id}(id=${s.id})}" method="post" class="d-inline needs-confirmation" th:data-confirm-message="${'You are about to permanently delete task status option <strong>' + s.name + '</strong> (Code: <code>' + s.code + '</code>, Order: ' + s.displayOrder + ').<br/><br/><span class=\'text-danger fw-bold\'>Warning:</span> Ensure no tasks are currently assigned to this status before proceeding.'}">
+                        <button type="submit" class="btn btn-sm btn-outline-danger px-2 py-1"><i class="fa-solid fa-trash"></i> Delete</button>
+                      </form>
+                    </div>
                   </td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(statuses)}">

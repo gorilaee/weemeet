@@ -31,14 +31,26 @@ public class TaskController {
     private void enrichTasks(List<Task> tasks) {
         List<TaskStatus> statuses = taskStatusRepository.findAll();
         Map<String, TaskStatus> statusMap = statuses.stream()
-                .collect(Collectors.toMap(TaskStatus::getCode, s -> s, (s1, s2) -> s1));
+                .collect(Collectors.toMap(s -> s.getCode().toUpperCase().trim(), s -> s, (s1, s2) -> s1));
         for (Task t : tasks) {
-            TaskStatus ts = statusMap.get(t.getStatus());
+            TaskStatus ts = null;
+            if (t.getStatus() != null) {
+                String val = t.getStatus().toUpperCase().trim();
+                ts = statusMap.get(val);
+                if (ts == null) {
+                    for (TaskStatus s : statuses) {
+                        if (s.getName() != null && s.getName().equalsIgnoreCase(t.getStatus().trim())) {
+                            ts = s;
+                            break;
+                        }
+                    }
+                }
+            }
             if (ts != null) {
                 t.setStatusName(ts.getName());
                 t.setStatusBadgeStyle(ts.getBadgeStyle() != null ? ts.getBadgeStyle() : "bg-secondary text-white");
             } else {
-                t.setStatusName(t.getStatus());
+                t.setStatusName(t.getStatus() != null ? t.getStatus() : "TODO");
                 t.setStatusBadgeStyle("bg-secondary text-white");
             }
         }
@@ -93,7 +105,7 @@ public class TaskController {
         if (taskStatus.getName() == null || taskStatus.getName().isEmpty()) {
             taskStatus.setName(taskStatus.getCode());
         }
-        if (taskStatus.getBadgeStyle() == null || taskStatus.getBadgeStyle().isEmpty()) {
+        if (taskStatus.getBadgeStyle() == null || taskStatus.getBadgeStyle().isEmpty() || taskStatus.getBadgeStyle().contains("zinc")) {
             taskStatus.setBadgeStyle("bg-secondary text-white");
         }
         if (taskStatus.getDisplayOrder() == null) {
