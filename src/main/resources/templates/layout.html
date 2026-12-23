@@ -126,9 +126,84 @@
     </div>
   </div>
 
+  <!-- Global Edit Task Modal -->
+  <div class="modal fade" id="editTaskModal" tabindex="-1" aria-labelledby="editTaskModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content shadow-lg border-0">
+        <form th:action="@{/tasks/update}" method="post">
+          <div class="modal-header bg-dark text-white py-3">
+            <h5 class="modal-title fw-bold fs-6" id="editTaskModalLabel"><i class="fa-solid fa-pen-to-square me-2"></i> Edit Task & Progress Notes</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body p-4">
+            <input type="hidden" id="editTaskId" name="taskId" />
+            <input type="hidden" id="editRedirectPicId" name="redirectPicId" value="" />
+            <div class="mb-3">
+              <label class="form-label fw-semibold small text-muted">Task Description / Title</label>
+              <textarea id="editTaskTitle" name="title" rows="2" class="form-control" required></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold small text-muted">Status</label>
+              <select id="editTaskStatus" name="status" class="form-select" required>
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold small text-muted">Meeting & Progress Notes</label>
+              <textarea id="editTaskNotes" name="notes" rows="3" class="form-control" placeholder="Add meeting notes, blocker updates, or progress details..."></textarea>
+            </div>
+          </div>
+          <div class="modal-footer bg-light py-2">
+            <button type="button" class="btn btn-sm btn-secondary px-3" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-sm btn-dark px-4 fw-semibold"><i class="fa-solid fa-check me-1"></i> Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <script th:src="@{/vendor/bootstrap-5.3.9.bundle.min.js}"></script>
   <script th:src="@{/js/main-vanilla.js}"></script>
   <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Edit task handler
+      document.addEventListener('click', function(e) {
+        const editBtn = e.target.closest('.js-edit-task-btn');
+        if (editBtn) {
+          e.preventDefault();
+          const id = editBtn.getAttribute('data-task-id');
+          const title = editBtn.getAttribute('data-task-title');
+          const status = editBtn.getAttribute('data-task-status');
+          const notes = editBtn.getAttribute('data-task-notes') || '';
+          const picId = editBtn.getAttribute('data-pic-id') || '';
+
+          document.getElementById('editTaskId').value = id;
+          document.getElementById('editTaskTitle').value = title;
+          document.getElementById('editTaskNotes').value = notes;
+          document.getElementById('editRedirectPicId').value = picId;
+
+          const statusSelect = document.getElementById('editTaskStatus');
+          const pageStatusSelect = document.querySelector('select[name="status"]');
+          if (pageStatusSelect && statusSelect.options.length <= 1) {
+            statusSelect.innerHTML = '';
+            for (let opt of pageStatusSelect.options) {
+              if (opt.value) {
+                const newOpt = document.createElement('option');
+                newOpt.value = opt.value;
+                newOpt.textContent = opt.textContent;
+                statusSelect.appendChild(newOpt);
+              }
+            }
+          }
+          statusSelect.value = status;
+
+          const modalEl = document.getElementById('editTaskModal');
+          if (modalEl) {
+            const editModal = new bootstrap.Modal(modalEl);
+            editModal.show();
+          }
+        }
+      });
     document.addEventListener('DOMContentLoaded', function() {
       const modalEl = document.getElementById('weemeetConfirmModal');
       if (!modalEl) return;
