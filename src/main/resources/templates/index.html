@@ -97,11 +97,11 @@
             <h2 class="kanban-col__title">
               <span class="kanban-col__rail" th:classappend="${s.badgeStyle != null ? 'bg-' + s.badgeStyle : 'bg-secondary'}"></span>
               <span th:text="${s.name}">STATUS</span>
-              <span class="kanban-col__count" th:text="${#lists.size(tasks.?[status == s.code])}">0</span>
+              <span class="kanban-col__count" th:text="${tasksByStatus.get(s.code) != null ? #lists.size(tasksByStatus.get(s.code)) : 0}">0</span>
             </h2>
           </header>
           <div class="kanban-col__list">
-            <article class="kanban-card" th:each="t : ${tasks.?[status == s.code]}">
+            <article class="kanban-card" th:each="t : ${tasksByStatus.get(s.code)}" th:if="${tasksByStatus.get(s.code) != null}">
               <div class="kanban-card__labels d-flex justify-content-between align-items-center">
                 <span class="badge" th:classappend="${t.statusBadgeStyle}" th:text="${'#' + t.taskNumber + ' ' + t.statusName}">TODO</span>
                 <div class="dropdown">
@@ -148,7 +148,7 @@
                 </span>
               </div>
             </article>
-            <div th:if="${#lists.isEmpty(tasks.?[status == s.code])}" class="text-center py-4 text-muted small fst-italic">
+            <div th:if="${tasksByStatus.get(s.code) == null || #lists.isEmpty(tasksByStatus.get(s.code))}" class="text-center py-4 text-muted small fst-italic">
               No tasks in this column
             </div>
           </div>

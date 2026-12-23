@@ -86,7 +86,11 @@ public class TaskController {
 
         enrichTasks(tasks);
 
+        Map<String, List<Task>> tasksByStatus = tasks.stream()
+                .collect(Collectors.groupingBy(t -> t.getStatus() != null ? t.getStatus() : "TODO"));
+
         model.addAttribute("tasks", tasks);
+        model.addAttribute("tasksByStatus", tasksByStatus);
         model.addAttribute("users", users);
         model.addAttribute("selectedUser", selectedUser);
         model.addAttribute("selectedStatus", status);
