@@ -1,0 +1,13 @@
+{
+ "ts": "2026-12-23T21:11:38.550663Z",
+ "trigger": "auto",
+ "head": "ebbcd1f55a42c2bc1e74464a25f3e6becd79fb33",
+ "phase": {
+  "vault": null,
+  "units_total": 0,
+  "bolts_done": 0,
+  "last_bolt_unit": null,
+  "guess": "unknown"
+ },
+ "pending_sync_open": 0
+}
