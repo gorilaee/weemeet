@@ -8489,34 +8489,135 @@ body.app .dashboard-tasks .remove-task:hover {
   }
 }
 html[data-bs-theme=dark] body.app {
-  --m-bg: #101725;
-  --m-surface: #1d2739;
-  --m-surface-2: #252f43;
-  --m-border: #41506a;
-  --m-border-soft: #343f55;
-  --m-divider: #354156;
-  --m-text: #f0f5ff;
-  --m-text-muted: #c0cde0;
-  --m-text-faint: #a7b9d1;
-  --m-c1: #91baff;
-  --m-c1-soft: #1c365d;
-  --m-c2-soft: #133a39;
-  --m-c3-soft: #442e25;
-  --m-c4-soft: #422042;
-  --m-success-soft: #133a39;
-  --m-warning-soft: #442e25;
-  --m-danger-soft: #422042;
+  --m-bg: #0f172a;
+  --m-surface: #1e293b;
+  --m-surface-2: #334155;
+  --m-border: #475569;
+  --m-border-soft: #334155;
+  --m-divider: #334155;
+  --m-text: #f8fafc;
+  --m-text-muted: #cbd5e1;
+  --m-text-faint: #94a3b8;
+  --m-c1: #60a5fa;
+  --m-c1-soft: #1e3a8a;
+  --m-c2-soft: #134e4a;
+  --m-c3-soft: #78350f;
+  --m-c4-soft: #581c87;
+  --m-success-soft: #134e4a;
+  --m-warning-soft: #78350f;
+  --m-danger-soft: #581c87;
 }
 html[data-bs-theme=dark] body.app .header-desktop,
 html[data-bs-theme=dark] body.app .header-wrap {
   background: var(--m-surface) !important;
 }
-html[data-bs-theme=dark] body.app .m-card, html[data-bs-theme=dark] body.app .stat-card, html[data-bs-theme=dark] body.app .page-container, html[data-bs-theme=dark] body.app .main-content,
-html[data-bs-theme=dark] body.app .header-desktop .account-item .content a {
-  color: var(--m-text);
+html[data-bs-theme=dark] body.app .m-card,
+html[data-bs-theme=dark] body.app .stat-card,
+html[data-bs-theme=dark] body.app .page-container,
+html[data-bs-theme=dark] body.app .main-content,
+html[data-bs-theme=dark] body.app .text-dark,
+html[data-bs-theme=dark] body.app h1,
+html[data-bs-theme=dark] body.app h2,
+html[data-bs-theme=dark] body.app h3,
+html[data-bs-theme=dark] body.app h4,
+html[data-bs-theme=dark] body.app h5,
+html[data-bs-theme=dark] body.app h6,
+html[data-bs-theme=dark] body.app label,
+html[data-bs-theme=dark] body.app .form-label,
+html[data-bs-theme=dark] body.app .table,
+html[data-bs-theme=dark] body.app th,
+html[data-bs-theme=dark] body.app td {
+  color: var(--m-text) !important;
 }
-html[data-bs-theme=dark] body.app .theme-switcher__panel a, html[data-bs-theme=dark] body.app .dashboard-tasks a {
-  color: var(--m-c1);
+html[data-bs-theme=dark] body.app .form-control,
+html[data-bs-theme=dark] body.app .form-select {
+  background-color: var(--m-surface-2) !important;
+  color: var(--m-text) !important;
+  border-color: var(--m-border) !important;
+}
+html[data-bs-theme=dark] body.app .btn-outline-dark {
+  color: var(--m-text) !important;
+  border-color: var(--m-border) !important;
+}
+html[data-bs-theme=dark] body.app .btn-outline-dark:hover {
+  background-color: var(--m-surface-2) !important;
+  color: #ffffff !important;
+}
+
+html[data-bs-theme=dark] body.app .card,
+html[data-bs-theme=dark] body.app .m-card,
+html[data-bs-theme=dark] body.app .stat-card,
+html[data-bs-theme=dark] body.app .modal-content,
+html[data-bs-theme=dark] body.app .dropdown-menu,
+html[data-bs-theme=dark] body.app .table-responsive,
+html[data-bs-theme=dark] body.app table {
+  background-color: var(--m-surface) !important;
+  color: var(--m-text) !important;
+  border-color: var(--m-border) !important;
+}
+
+html[data-bs-theme=dark] body.app .card-header,
+html[data-bs-theme=dark] body.app .card-header.bg-light {
+  background-color: var(--m-surface-2) !important;
+  color: var(--m-text) !important;
+  border-color: var(--m-border) !important;
+}
+
+html[data-bs-theme=dark] body.app .kanban-col {
+  background-color: var(--m-surface) !important;
+  border-color: var(--m-border) !important;
+}
+
+html[data-bs-theme=dark] body.app .kanban-col__header {
+  background-color: var(--m-surface-2) !important;
+  border-color: var(--m-border) !important;
+  color: var(--m-text) !important;
+}
+
+html[data-bs-theme=dark] body.app .kanban-card {
+  background-color: var(--m-surface-2) !important;
+  border-color: var(--m-border) !important;
+  color: var(--m-text) !important;
+}
+
+html[data-bs-theme=dark] body.app .table th,
+html[data-bs-theme=dark] body.app .table td,
+html[data-bs-theme=dark] body.app .table-striped > tbody > tr:nth-of-type(odd) > * {
+  color: var(--m-text) !important;
+  background-color: transparent !important;
+  border-color: var(--m-border) !important;
+}
+
+html[data-bs-theme=dark] body.app .modal-header,
+html[data-bs-theme=dark] body.app .modal-footer {
+  background-color: var(--m-surface-2) !important;
+  border-color: var(--m-border) !important;
+  color: var(--m-text) !important;
+}
+
+html[data-bs-theme=dark] body.app .dropdown-item {
+  color: var(--m-text) !important;
+}
+html[data-bs-theme=dark] body.app .dropdown-item:hover {
+  background-color: var(--m-surface-2) !important;
+  color: var(--m-text) !important;
+}
+
+html[data-bs-theme=dark] body.app .text-muted {
+  color: var(--m-text-muted) !important;
+}
+
+html[data-bs-theme=dark] body.app .bg-white {
+  background-color: var(--m-surface) !important;
+  color: var(--m-text) !important;
+}
+
+html[data-bs-theme=dark] body.app .border,
+html[data-bs-theme=dark] body.app .border-top,
+html[data-bs-theme=dark] body.app .border-bottom,
+html[data-bs-theme=dark] body.app .border-start,
+html[data-bs-theme=dark] body.app .border-end {
+  border-color: var(--m-border) !important;
 }
 
 body.app .notifi-dropdown [data-read-all] {
@@ -8577,4 +8678,60 @@ body.app .account-item .js-acc-btn {
   font-weight: 600;
   vertical-align: middle;
   color: var(--m-text);
+}
+
+/* Sidebar Collapse / Toggle on Desktop */
+body.app .menu-sidebar,
+body.app .page-container {
+  transition: all 0.3s ease-in-out;
+}
+
+body.app.sidebar-collapsed .menu-sidebar {
+  width: 0 !important;
+  transform: translateX(-100%);
+  overflow: hidden;
+  border-right: none;
+}
+
+body.app.sidebar-collapsed .page-container {
+  padding-left: 0 !important;
+}
+
+@media (max-width: 991.98px) {
+  body.app .page-container {
+    padding-left: 0 !important;
+  }
+}
+
+/* Back to Top Button */
+.back-to-top {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  width: 42px;
+  height: 42px;
+  background: var(--m-sidebar);
+  color: #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--m-shadow-md);
+  z-index: 1040;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+  border: none;
+  cursor: pointer;
+}
+
+.back-to-top.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.back-to-top:hover {
+  background: var(--m-accent);
+  color: #fff;
+  transform: translateY(-3px);
 }

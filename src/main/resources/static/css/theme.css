@@ -42,14 +42,14 @@ Primary use:  Open Source — Bootstrap 5.3 admin dashboard template
 
 /* Dark theme — opt in via `<html data-bs-theme="dark">` */
 [data-bs-theme=dark] {
-  --ca-body-bg: #121417;
-  --ca-card-bg: #1c1f24;
-  --ca-sidebar-bg: #0f1115;
-  --ca-topbar-bg: #1c1f24;
-  --ca-text: #e9ecef;
-  --ca-text-muted: #adb5bd;
-  --ca-border: #2a2e35;
-  --ca-divider: #23262c;
+  --ca-body-bg: #0f172a;
+  --ca-card-bg: #1e293b;
+  --ca-sidebar-bg: #090d16;
+  --ca-topbar-bg: #1e293b;
+  --ca-text: #f8fafc;
+  --ca-text-muted: #cbd5e1;
+  --ca-border: #334155;
+  --ca-divider: #334155;
   --ca-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
   --ca-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
   --ca-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55);
