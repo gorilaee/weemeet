@@ -24,6 +24,10 @@ public class User {
     public enum Role {
         MEMBER,
         MODERATOR,
-        HEAD_DEPT
+        HEAD_DEPT,
+        TEAM_LEAD,
+        DEVELOPER,
+        QA_ENGINEER,
+        DEVOPS
     }
 }
