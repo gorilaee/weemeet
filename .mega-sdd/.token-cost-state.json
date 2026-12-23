@@ -1,16 +1,16 @@
 {
   "status": "PASS",
   "have_telemetry": true,
-  "turns": 117,
+  "turns": 119,
   "subagent_turns": 0,
-  "raw_total": 11140138,
-  "cost_weighted_total": 1626375,
+  "raw_total": 11413510,
+  "cost_weighted_total": 1666338,
   "overstatement_ratio": 6.85,
   "by_token_type": {
-    "input_tokens": 415762,
+    "input_tokens": 428936,
     "cache_creation_input_tokens": 0,
-    "cache_read_input_tokens": 10696177,
-    "output_tokens": 28199
+    "cache_read_input_tokens": 10956218,
+    "output_tokens": 28356
   },
   "weights": {
     "input_tokens": 1.0,
@@ -21,9 +21,9 @@
   "by_skill": [
     {
       "skill": "mega-sdd:mega-sdd",
-      "turns": 117,
-      "raw": 11140138,
-      "cost_weighted": 1626375,
+      "turns": 119,
+      "raw": 11413510,
+      "cost_weighted": 1666338,
       "pct_cost": 100.0
     }
   ]
