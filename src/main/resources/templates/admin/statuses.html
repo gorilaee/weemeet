@@ -4,49 +4,18 @@
   <title>Manage Task Statuses</title>
 </head>
 <body>
-  <section class="row g-4">
-    <!-- Add / Edit Status Form Card -->
-    <div class="col-12 col-xl-5">
-      <div class="card shadow-sm border-0 mb-4">
-        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-          <h5 class="card-title mb-0 fw-bold text-dark" th:text="${editMode ? 'Edit Task Status' : 'Add / Configure Task Status'}">Add Status</h5>
-          <a th:if="${editMode}" th:href="@{/admin/statuses}" class="btn btn-sm btn-outline-secondary">Cancel Edit</a>
-        </div>
-        <div class="card-body">
-          <form th:action="@{/admin/statuses/save}" method="post" th:object="${newStatus}">
-            <input type="hidden" th:field="*{id}" />
-            <div class="mb-3">
-              <label class="form-label fw-semibold text-muted small">Status Code (Unique)</label>
-              <input type="text" th:field="*{code}" class="form-control" placeholder="e.g. DEPLOYED" required />
-            </div>
-            <div class="mb-3">
-              <label class="form-label fw-semibold text-muted small">Display Name</label>
-              <input type="text" th:field="*{name}" class="form-control" placeholder="e.g. Deployed" />
-            </div>
-            <div class="row g-2 mb-3">
-              <div class="col-6">
-                <label class="form-label fw-semibold text-muted small">Display Order</label>
-                <input type="number" th:field="*{displayOrder}" class="form-control" placeholder="10" />
-              </div>
-              <div class="col-6">
-                <label class="form-label fw-semibold text-muted small">Badge Style (Tailwind/CSS)</label>
-                <input type="text" th:field="*{badgeStyle}" class="form-control" placeholder="bg-indigo-100 text-indigo-800" />
-              </div>
-            </div>
-            <button type="submit" class="btn btn-dark w-100 fw-semibold" th:text="${editMode ? 'Update Status' : 'Save Status'}">Save Status</button>
-          </form>
-        </div>
-      </div>
-    </div>
-
+  <section class="row">
     <!-- Existing Statuses Table -->
-    <div class="col-12 col-xl-7">
+    <div class="col-12">
       <div class="card shadow-sm border-0">
         <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
           <div>
             <h5 class="card-title mb-0 fw-bold text-dark">Configured Status Options</h5>
             <small class="text-muted" th:text="${#lists.size(statuses) + ' status options found'}">0 statuses</small>
           </div>
+          <button type="button" class="btn btn-sm btn-dark fw-semibold" id="btnAddStatus">
+            <i class="fa-solid fa-plus me-1"></i> Add New Status
+          </button>
         </div>
         <div class="card-body p-0">
           <div class="table-responsive">
@@ -71,7 +40,14 @@
                   </td>
                   <td class="text-end pe-3">
                     <div class="d-inline-flex gap-1 align-items-center">
-                      <a th:href="@{/admin/statuses(editId=${s.id})}" class="btn btn-sm btn-outline-primary px-2 py-1"><i class="fa-solid fa-pen-to-square"></i> Edit</a>
+                      <button type="button" class="btn btn-sm btn-outline-primary px-2 py-1 js-edit-status-btn"
+                              th:data-status-id="${s.id}"
+                              th:data-status-code="${s.code}"
+                              th:data-status-name="${s.name}"
+                              th:data-status-order="${s.displayOrder}"
+                              th:data-status-badge="${s.badgeStyle}">
+                        <i class="fa-solid fa-pen-to-square me-1"></i> Edit
+                      </button>
                       <form th:action="@{/admin/statuses/delete/{id}(id=${s.id})}" method="post" class="d-inline needs-confirmation"
                             data-action-type="delete-status"
                             th:data-status-name="${s.name}"
@@ -83,7 +59,7 @@
                   </td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(statuses)}">
-                  <td colspan="4" class="text-center py-5 text-muted">No status options found. Add one above.</td>
+                  <td colspan="4" class="text-center py-5 text-muted">No status options found. Click "Add New Status" above.</td>
                 </tr>
               </tbody>
             </table>
@@ -91,6 +67,85 @@
         </div>
       </div>
     </div>
+
+    <!-- Status Modal (Add / Edit) -->
+    <div class="modal fade" id="statusModal" tabindex="-1" aria-labelledby="statusModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow-lg border-0">
+          <form th:action="@{/admin/statuses/save}" method="post">
+            <div class="modal-header bg-dark text-white py-3">
+              <h5 class="modal-title fw-bold fs-6" id="statusModalLabel"><i class="fa-solid fa-tag me-2"></i> Add New Task Status</h5>
+              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+              <input type="hidden" id="statusId" name="id" />
+              <div class="mb-3">
+                <label class="form-label fw-semibold text-muted small">Status Code (Unique)</label>
+                <input type="text" id="statusCode" name="code" class="form-control" placeholder="e.g. DEPLOYED" required />
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold text-muted small">Display Name</label>
+                <input type="text" id="statusName" name="name" class="form-control" placeholder="e.g. Deployed" />
+              </div>
+              <div class="row g-2 mb-3">
+                <div class="col-6">
+                  <label class="form-label fw-semibold text-muted small">Display Order</label>
+                  <input type="number" id="statusDisplayOrder" name="displayOrder" class="form-control" placeholder="10" />
+                </div>
+                <div class="col-6">
+                  <label class="form-label fw-semibold text-muted small">Badge Style (Tailwind/CSS)</label>
+                  <input type="text" id="statusBadgeStyle" name="badgeStyle" class="form-control" placeholder="bg-indigo-100 text-indigo-800" />
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer bg-light py-2">
+              <button type="button" class="btn btn-sm btn-secondary px-3" data-bs-dismiss="modal">Cancel</button>
+              <button type="submit" class="btn btn-sm btn-dark px-4 fw-semibold"><i class="fa-solid fa-check me-1"></i> Save Status</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        const statusModalEl = document.getElementById('statusModal');
+        const statusModal = statusModalEl ? new bootstrap.Modal(statusModalEl) : null;
+        const statusModalLabel = document.getElementById('statusModalLabel');
+        const statusIdField = document.getElementById('statusId');
+        const statusCodeField = document.getElementById('statusCode');
+        const statusNameField = document.getElementById('statusName');
+        const statusDisplayOrderField = document.getElementById('statusDisplayOrder');
+        const statusBadgeStyleField = document.getElementById('statusBadgeStyle');
+
+        const btnAddStatus = document.getElementById('btnAddStatus');
+        if (btnAddStatus) {
+          btnAddStatus.addEventListener('click', function() {
+            statusIdField.value = '';
+            statusCodeField.value = '';
+            statusNameField.value = '';
+            statusDisplayOrderField.value = '10';
+            statusBadgeStyleField.value = 'bg-secondary text-white';
+            statusModalLabel.innerHTML = '<i class="fa-solid fa-tag me-2"></i> Add New Task Status';
+            if (statusModal) statusModal.show();
+          });
+        }
+
+        document.addEventListener('click', function(e) {
+          const editBtn = e.target.closest('.js-edit-status-btn');
+          if (editBtn) {
+            e.preventDefault();
+            statusIdField.value = editBtn.getAttribute('data-status-id') || '';
+            statusCodeField.value = editBtn.getAttribute('data-status-code') || '';
+            statusNameField.value = editBtn.getAttribute('data-status-name') || '';
+            statusDisplayOrderField.value = editBtn.getAttribute('data-status-order') || '10';
+            statusBadgeStyleField.value = editBtn.getAttribute('data-status-badge') || 'bg-secondary text-white';
+            statusModalLabel.innerHTML = '<i class="fa-solid fa-pen-to-square me-2"></i> Edit Task Status';
+            if (statusModal) statusModal.show();
+          }
+        });
+      });
+    </script>
   </section>
 </body>
 </html>
