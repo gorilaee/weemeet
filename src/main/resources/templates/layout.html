@@ -211,12 +211,147 @@
     </div>
   </div>
 
+  <!-- Global User Modal (Add / Edit) -->
+  <div class="modal fade" id="userModal" tabindex="-1" aria-labelledby="userModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content shadow-lg border-0">
+        <form th:action="@{/admin/users/save}" method="post">
+          <div class="modal-header bg-dark text-white py-3">
+            <h5 class="modal-title fw-bold fs-6" id="userModalLabel"><i class="fa-solid fa-user-plus me-2"></i> Add New Team Member</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body p-4">
+            <input type="hidden" id="userId" name="id" />
+            <div class="mb-3">
+              <label class="form-label fw-semibold text-muted small">Full Name</label>
+              <input type="text" id="userName" name="name" class="form-control" placeholder="e.g. Mas Budi" required />
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold text-muted small">Email Address</label>
+              <input type="email" id="userEmail" name="email" class="form-control" placeholder="budi@weemeet.internal" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold text-muted small">Role</label>
+              <select id="userRole" name="role" class="form-select">
+                <option value="MEMBER">MEMBER</option>
+                <option value="MODERATOR">MODERATOR</option>
+                <option value="HEAD_DEPT">HEAD_DEPT</option>
+                <option value="TEAM_LEAD">TEAM_LEAD</option>
+                <option value="DEVELOPER">DEVELOPER</option>
+                <option value="QA_ENGINEER">QA_ENGINEER</option>
+                <option value="DEVOPS">DEVOPS</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-footer bg-light py-2">
+            <button type="button" class="btn btn-sm btn-secondary px-3" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-sm btn-dark px-4 fw-semibold"><i class="fa-solid fa-check me-1"></i> Save Member</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Status Modal (Add / Edit) -->
+  <div class="modal fade" id="statusModal" tabindex="-1" aria-labelledby="statusModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content shadow-lg border-0">
+        <form th:action="@{/admin/statuses/save}" method="post">
+          <div class="modal-header bg-dark text-white py-3">
+            <h5 class="modal-title fw-bold fs-6" id="statusModalLabel"><i class="fa-solid fa-tag me-2"></i> Add New Task Status</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body p-4">
+            <input type="hidden" id="statusId" name="id" />
+            <div class="mb-3">
+              <label class="form-label fw-semibold text-muted small">Status Code (Unique)</label>
+              <input type="text" id="statusCode" name="code" class="form-control" placeholder="e.g. DEPLOYED" required />
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold text-muted small">Display Name</label>
+              <input type="text" id="statusName" name="name" class="form-control" placeholder="e.g. Deployed" />
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label fw-semibold text-muted small">Display Order</label>
+                <input type="number" id="statusDisplayOrder" name="displayOrder" class="form-control" placeholder="10" />
+              </div>
+              <div class="col-6">
+                <label class="form-label fw-semibold text-muted small">Badge Style (Tailwind/CSS)</label>
+                <input type="text" id="statusBadgeStyle" name="badgeStyle" class="form-control" placeholder="bg-indigo-100 text-indigo-800" />
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer bg-light py-2">
+            <button type="button" class="btn btn-sm btn-secondary px-3" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-sm btn-dark px-4 fw-semibold"><i class="fa-solid fa-check me-1"></i> Save Status</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <script th:src="@{/vendor/bootstrap-5.3.9.bundle.min.js}"></script>
   <script th:src="@{/js/main-vanilla.js}"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function() {
+      // Admin User Modal triggers
+      const btnAddUser = document.getElementById('btnAddUser');
+      if (btnAddUser) {
+        btnAddUser.addEventListener('click', function() {
+          document.getElementById('userId').value = '';
+          document.getElementById('userName').value = '';
+          document.getElementById('userEmail').value = '';
+          document.getElementById('userRole').value = 'MEMBER';
+          document.getElementById('userModalLabel').innerHTML = '<i class="fa-solid fa-user-plus me-2"></i> Add New Team Member';
+          const modalEl = document.getElementById('userModal');
+          if (modalEl) new bootstrap.Modal(modalEl).show();
+        });
+      }
+
+      // Admin Status Modal triggers
+      const btnAddStatus = document.getElementById('btnAddStatus');
+      if (btnAddStatus) {
+        btnAddStatus.addEventListener('click', function() {
+          document.getElementById('statusId').value = '';
+          document.getElementById('statusCode').value = '';
+          document.getElementById('statusName').value = '';
+          document.getElementById('statusDisplayOrder').value = '10';
+          document.getElementById('statusBadgeStyle').value = 'bg-secondary text-white';
+          document.getElementById('statusModalLabel').innerHTML = '<i class="fa-solid fa-tag me-2"></i> Add New Task Status';
+          const modalEl = document.getElementById('statusModal');
+          if (modalEl) new bootstrap.Modal(modalEl).show();
+        });
+      }
+
       // Edit task handler
       document.addEventListener('click', function(e) {
+        const editUserBtn = e.target.closest('.js-edit-user-btn');
+        if (editUserBtn) {
+          e.preventDefault();
+          document.getElementById('userId').value = editUserBtn.getAttribute('data-user-id') || '';
+          document.getElementById('userName').value = editUserBtn.getAttribute('data-user-name') || '';
+          document.getElementById('userEmail').value = editUserBtn.getAttribute('data-user-email') || '';
+          document.getElementById('userRole').value = editUserBtn.getAttribute('data-user-role') || 'MEMBER';
+          document.getElementById('userModalLabel').innerHTML = '<i class="fa-solid fa-pen-to-square me-2"></i> Edit Team Member';
+          const modalEl = document.getElementById('userModal');
+          if (modalEl) new bootstrap.Modal(modalEl).show();
+          return;
+        }
+
+        const editStatusBtn = e.target.closest('.js-edit-status-btn');
+        if (editStatusBtn) {
+          e.preventDefault();
+          document.getElementById('statusId').value = editStatusBtn.getAttribute('data-status-id') || '';
+          document.getElementById('statusCode').value = editStatusBtn.getAttribute('data-status-code') || '';
+          document.getElementById('statusName').value = editStatusBtn.getAttribute('data-status-name') || '';
+          document.getElementById('statusDisplayOrder').value = editStatusBtn.getAttribute('data-status-order') || '10';
+          document.getElementById('statusBadgeStyle').value = editStatusBtn.getAttribute('data-status-badge') || 'bg-secondary text-white';
+          document.getElementById('statusModalLabel').innerHTML = '<i class="fa-solid fa-pen-to-square me-2"></i> Edit Task Status';
+          const modalEl = document.getElementById('statusModal');
+          if (modalEl) new bootstrap.Modal(modalEl).show();
+          return;
+        }
         const editBtn = e.target.closest('.js-edit-task-btn');
         if (editBtn) {
           e.preventDefault();
