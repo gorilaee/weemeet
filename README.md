@@ -5,7 +5,7 @@ WeeMeet is a production-grade, offline-ready web application built to track team
 ## Tech Stack & Architecture
 - **Backend**: Spring Boot 2.7.18 (Java 8 / OpenJDK 8)
 - **Database**: PostgreSQL (`localhost:5432/weemeet_db`)
-- **ORM / JPA**: Spring Data Hibernate (`spring.jpa.hibernate.ddl-auto=validate` — strict schema validation without auto-generation)
+- **ORM / JPA**: Spring Data Hibernate (`spring.jpa.hibernate.ddl-auto=none` — strict manual schema migration via SQL scripts)
 - **Database Migrations**: 100% Manual Versioned SQL Scripts (Flyway completely removed)
 - **Frontend & Themes**: Thymeleaf, Bootstrap 5.3.9, FontAwesome 7, CoolAdmin Theme Assets (100% offline-ready, zero external CDN dependencies except Rsms Inter font)
 - **Build Tool**: Apache Maven (Packaging layout: `WAR`)
@@ -51,8 +51,8 @@ spring.datasource.username=postgres
 spring.datasource.password=postgres
 spring.datasource.driver-class-name=org.postgresql.Driver
 
-# STRICT DDL POLICY: ddl-auto=validate ensures schema matches entity definitions without auto-modifying tables.
-spring.jpa.hibernate.ddl-auto=validate
+# STRICT DDL POLICY: ddl-auto=none ensures Hibernate does not automatically generate or alter tables. All migrations are strictly manual.
+spring.jpa.hibernate.ddl-auto=none
 spring.jpa.show-sql=false
 ```
 
@@ -114,4 +114,4 @@ Access the deployed application at:
 ## 6. Security & Offline Guarantee
 - **Air-Gapped / Offline Ready**: All CSS, JS, and vendor assets (Bootstrap 5, FontAwesome, CoolAdmin theme) are bundled locally under `src/main/resources/static/`. No external CDN calls are made (except Rsms Inter font).
 - **No Credentials in Git**: Database passwords and credentials are excluded via `.gitignore` and never committed.
-- **Strict Validation (`ddl-auto=validate`)**: Hibernate never automatically alters database tables in production.
+- **Strict Manual DDL (`ddl-auto=none`)**: Hibernate never automatically alters database tables in production.
