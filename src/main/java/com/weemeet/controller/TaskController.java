@@ -161,6 +161,24 @@ public class TaskController {
         return "redirect:" + redirect;
     }
 
+    @PostMapping("/tasks/update")
+    public String updateTask(@RequestParam Long taskId,
+                             @RequestParam String title,
+                             @RequestParam String status,
+                             @RequestParam(required = false) String notes,
+                             @RequestParam(required = false) Long redirectPicId) {
+        Task task = taskRepository.findById(taskId).orElseThrow(() -> new IllegalArgumentException("Invalid task ID"));
+        task.setTitle(title);
+        task.setStatus(status);
+        task.setNotes(notes);
+        taskRepository.save(task);
+        String redirect = "/";
+        if (redirectPicId != null) {
+            redirect += "?picId=" + redirectPicId;
+        }
+        return "redirect:" + redirect;
+    }
+
     @PostMapping("/tasks/{id}/delete")
     public String deleteTask(@PathVariable Long id, @RequestParam(required = false) Long redirectPicId) {
         taskRepository.deleteById(id);
