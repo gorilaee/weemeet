@@ -98,6 +98,13 @@ public class TaskController {
             tasksByUserAndStatus.put(u, uByStatus);
         }
 
+        Map<Long, Integer> nextTaskNumbers = new java.util.HashMap<>();
+        for (User u : users) {
+            List<Task> uTasks = taskRepository.findByUserOrderByTaskNumberAsc(u);
+            int maxNum = uTasks.stream().mapToInt(Task::getTaskNumber).max().orElse(0);
+            nextTaskNumbers.put(u.getId(), maxNum + 1);
+        }
+
         model.addAttribute("tasks", tasks);
         model.addAttribute("tasksByStatus", tasksByStatus);
         model.addAttribute("tasksByUserAndStatus", tasksByUserAndStatus);
@@ -105,6 +112,7 @@ public class TaskController {
         model.addAttribute("selectedUser", selectedUser);
         model.addAttribute("selectedStatus", status);
         model.addAttribute("statuses", taskStatusRepository.findAllByOrderByDisplayOrderAsc());
+        model.addAttribute("nextTaskNumbers", nextTaskNumbers);
         model.addAttribute("newTask", new Task());
         model.addAttribute("newUser", new User());
         model.addAttribute("newStatus", new TaskStatus());
