@@ -91,7 +91,8 @@
         </form>
       </div>
 
-      <div class="kanban-board" id="weemeet-kanban-board">
+      <!-- Single Kanban Board (if filtered by user or status) -->
+      <div th:if="${selectedUser != null || (selectedStatus != null && !selectedStatus.isEmpty())}" class="kanban-board" id="weemeet-kanban-board">
         <section class="kanban-col" th:each="s : ${statuses}" th:data-status="${s.code}">
           <header class="kanban-col__header">
             <h2 class="kanban-col__title">
@@ -153,6 +154,92 @@
             </div>
           </div>
         </section>
+      </div>
+
+      <!-- User Swimlanes (when viewing all) -->
+      <div th:if="${selectedUser == null && (selectedStatus == null || selectedStatus.isEmpty())}">
+        <div class="card shadow-sm border-0 mb-4" th:each="entry : ${tasksByUserAndStatus}">
+          <div class="card-header bg-light py-3 d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-3">
+              <div class="bg-dark text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 40px; height: 40px;" th:text="${#strings.substring(entry.key.name,0,1)}">U</div>
+              <div>
+                <h5 class="mb-0 fw-bold text-dark">
+                  <a th:href="@{/(picId=${entry.key.id})}" class="text-decoration-none text-dark" th:text="${entry.key.name}">User Name</a>
+                  <span class="badge bg-secondary ms-2" th:text="${entry.key.role}">MEMBER</span>
+                </h5>
+                <small class="text-muted" th:text="${entry.key.email != null && !entry.key.email.isEmpty() ? entry.key.email : 'No email registered'}">email</small>
+              </div>
+            </div>
+            <a th:href="@{/(picId=${entry.key.id})}" class="btn btn-sm btn-outline-dark fw-semibold">
+              <i class="fa-solid fa-magnifying-glass me-1"></i> Focus Kanban
+            </a>
+          </div>
+          <div class="card-body p-3">
+            <div class="kanban-board">
+              <section class="kanban-col" th:each="s : ${statuses}" th:data-status="${s.code}">
+                <header class="kanban-col__header">
+                  <h2 class="kanban-col__title">
+                    <span class="kanban-col__rail" th:classappend="${s.badgeStyle != null ? 'bg-' + s.badgeStyle : 'bg-secondary'}"></span>
+                    <span th:text="${s.name}">STATUS</span>
+                    <span class="kanban-col__count" th:text="${entry.value.get(s.code) != null ? #lists.size(entry.value.get(s.code)) : 0}">0</span>
+                  </h2>
+                </header>
+                <div class="kanban-col__list">
+                  <article class="kanban-card" th:each="t : ${entry.value.get(s.code)}" th:if="${entry.value.get(s.code) != null}">
+                    <div class="kanban-card__labels d-flex justify-content-between align-items-center">
+                      <span class="badge" th:classappend="${t.statusBadgeStyle}" th:text="${'#' + t.taskNumber + ' ' + t.statusName}">TODO</span>
+                      <div class="dropdown">
+                        <button class="btn btn-sm btn-light border p-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                          <i class="fa-solid fa-ellipsis-vertical"></i>
+                        </button>
+                        <ul class="dropdown-menu shadow dropdown-menu-end">
+                          <li><h6 class="dropdown-header small">Move to status:</h6></li>
+                          <li th:each="targetStatus : ${statuses}" th:if="${targetStatus.code != s.code}">
+                            <form th:action="@{/tasks/update-status}" method="post" class="needs-confirmation"
+                                  data-action-type="update-status"
+                                  th:data-task-num="${t.taskNumber}"
+                                  th:data-task-title="${t.title}"
+                                  th:data-current-status="${t.statusName}"
+                                  th:data-current-badge="${t.statusBadgeStyle}"
+                                  th:data-new-status="${targetStatus.name}"
+                                  th:data-new-badge="${targetStatus.badgeStyle}">
+                              <input type="hidden" name="taskId" th:value="${t.id}" />
+                              <input type="hidden" name="status" th:value="${targetStatus.code}" />
+                              <input type="hidden" name="redirectPicId" th:value="${selectedUser != null ? selectedUser.id : ''}" />
+                              <button type="submit" class="dropdown-item small" th:text="${targetStatus.name}">Status</button>
+                            </form>
+                          </li>
+                          <li><hr class="dropdown-divider"></li>
+                          <li>
+                            <form th:action="@{/tasks/{id}/delete(id=${t.id})}" method="post" class="needs-confirmation"
+                                  data-action-type="delete-task"
+                                  th:data-task-num="${t.taskNumber}"
+                                  th:data-task-title="${t.title}">
+                              <input type="hidden" name="redirectPicId" th:value="${selectedUser != null ? selectedUser.id : ''}" />
+                              <button type="submit" class="dropdown-item small text-danger"><i class="fa-solid fa-trash me-1"></i> Delete Task</button>
+                            </form>
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                    <p class="kanban-card__title fw-semibold text-dark mt-2 mb-2" th:text="${t.title}">Task title</p>
+                    <div class="kanban-card__footer d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+                      <span class="kanban-card__meta text-muted small">
+                        <i class="fa-solid fa-user me-1"></i><span class="text-dark fw-semibold" th:text="${t.user.name}">PIC</span>
+                      </span>
+                      <span class="kanban-card__meta text-muted small" th:if="${t.notes != null && !t.notes.isEmpty()}">
+                        <i class="fa-regular fa-comment me-1" th:title="${t.notes}"></i> Note
+                      </span>
+                    </div>
+                  </article>
+                  <div th:if="${entry.value.get(s.code) == null || #lists.isEmpty(entry.value.get(s.code))}" class="text-center py-4 text-muted small fst-italic">
+                    No tasks in this column
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>

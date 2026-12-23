@@ -89,8 +89,18 @@ public class TaskController {
         Map<String, List<Task>> tasksByStatus = tasks.stream()
                 .collect(Collectors.groupingBy(t -> t.getStatus() != null ? t.getStatus() : "TODO"));
 
+        java.util.Map<User, java.util.Map<String, List<Task>>> tasksByUserAndStatus = new java.util.LinkedHashMap<>();
+        for (User u : users) {
+            List<Task> uTasks = taskRepository.findByUserOrderByTaskNumberAsc(u);
+            enrichTasks(uTasks);
+            Map<String, List<Task>> uByStatus = uTasks.stream()
+                    .collect(Collectors.groupingBy(t -> t.getStatus() != null ? t.getStatus() : "TODO"));
+            tasksByUserAndStatus.put(u, uByStatus);
+        }
+
         model.addAttribute("tasks", tasks);
         model.addAttribute("tasksByStatus", tasksByStatus);
+        model.addAttribute("tasksByUserAndStatus", tasksByUserAndStatus);
         model.addAttribute("users", users);
         model.addAttribute("selectedUser", selectedUser);
         model.addAttribute("selectedStatus", status);
