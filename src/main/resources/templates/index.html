@@ -218,6 +218,15 @@
                               <button type="submit" class="dropdown-item small" th:text="${targetStatus.name}">Status</button>
                             </form>
                           </li>
+                          <li>
+                            <button type="button" class="dropdown-item small js-edit-task-btn"
+                                    th:data-task-id="${t.id}"
+                                    th:data-task-title="${t.title}"
+                                    th:data-task-status="${t.status}"
+                                    th:data-task-notes="${t.notes}">
+                              <i class="fa-solid fa-pen-to-square me-1"></i> Edit Task & Notes
+                            </button>
+                          </li>
                           <li><hr class="dropdown-divider"></li>
                           <li>
                             <form th:action="@{/tasks/{id}/delete(id=${t.id})}" method="post" class="needs-confirmation"
@@ -251,62 +260,6 @@
         </div>
       </div>
 
-      <!-- Edit Task Modal -->
-      <div class="modal fade" id="editTaskModal" tabindex="-1" aria-labelledby="editTaskModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-          <div class="modal-content shadow-lg border-0">
-            <form th:action="@{/tasks/update}" method="post">
-              <div class="modal-header bg-dark text-white py-3">
-                <h5 class="modal-title fw-bold fs-6" id="editTaskModalLabel"><i class="fa-solid fa-pen-to-square me-2"></i> Edit Task & Progress Notes</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-              </div>
-              <div class="modal-body p-4">
-                <input type="hidden" id="editTaskId" name="taskId" />
-                <input type="hidden" name="redirectPicId" th:value="${selectedUser != null ? selectedUser.id : ''}" />
-                <div class="mb-3">
-                  <label class="form-label fw-semibold small text-muted">Task Description / Title</label>
-                  <textarea id="editTaskTitle" name="title" rows="2" class="form-control" required></textarea>
-                </div>
-                <div class="mb-3">
-                  <label class="form-label fw-semibold small text-muted">Status</label>
-                  <select id="editTaskStatus" name="status" class="form-select" required>
-                    <option th:each="s : ${statuses}" th:value="${s.code}" th:text="${s.name}"></option>
-                  </select>
-                </div>
-                <div class="mb-3">
-                  <label class="form-label fw-semibold small text-muted">Meeting & Progress Notes</label>
-                  <textarea id="editTaskNotes" name="notes" rows="3" class="form-control" placeholder="Add meeting notes, blocker updates, or progress details..."></textarea>
-                </div>
-              </div>
-              <div class="modal-footer bg-light py-2">
-                <button type="button" class="btn btn-sm btn-secondary px-3" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" class="btn btn-sm btn-dark px-4 fw-semibold"><i class="fa-solid fa-check me-1"></i> Save Changes</button>
-              </div>
-            </form>
-          </div>
-        </div>
-      </div>
-
-      <script>
-        document.addEventListener('click', function(e) {
-          const editBtn = e.target.closest('.js-edit-task-btn');
-          if (editBtn) {
-            e.preventDefault();
-            const id = editBtn.getAttribute('data-task-id');
-            const title = editBtn.getAttribute('data-task-title');
-            const status = editBtn.getAttribute('data-task-status');
-            const notes = editBtn.getAttribute('data-task-notes') || '';
-
-            document.getElementById('editTaskId').value = id;
-            document.getElementById('editTaskTitle').value = title;
-            document.getElementById('editTaskStatus').value = status;
-            document.getElementById('editTaskNotes').value = notes;
-
-            const modal = new bootstrap.Modal(document.getElementById('editTaskModal'));
-            modal.show();
-          }
-        });
-      </script>
     </div>
   </section>
 </body>
