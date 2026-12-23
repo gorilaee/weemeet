@@ -46,7 +46,7 @@
     lang = language();
     const preview = new URLSearchParams(location.search).get('mode');
     const saved = modes.includes(preview) ? preview : read('theme');
-    mode = modes.includes(saved) ? saved : 'system';
+    mode = modes.includes(saved) ? saved : 'light';
     apply();
   }
 
@@ -55,7 +55,7 @@
   function apply() {
     const currentMode = preview?.mode || mode;
     const currentLang = preview?.lang || lang;
-    theme = currentMode === 'system' ? (scheme.matches ? 'dark' : 'light') : currentMode;
+    theme = currentMode === 'system' ? 'light' : currentMode;
     root.lang = currentLang;
     root.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
     root.dataset.legacyTheme = theme;

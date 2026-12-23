@@ -1,0 +1,9 @@
+{
+ "ts": "2026-12-23T23:03:56.664128Z",
+ "mode": "postflight-scan",
+ "status": "PASS",
+ "bolt_commits_seen": 0,
+ "issues_count": 0,
+ "issues": [],
+ "next_action": "Every Hard-rule bolt has a passing postflight.json."
+}

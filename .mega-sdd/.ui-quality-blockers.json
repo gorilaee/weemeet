@@ -1,0 +1,10 @@
+{
+  "status": "SKIP",
+  "validator": "ui-quality",
+  "ts": "2026-12-23T22:40:32.092299Z",
+  "reason": "'## UI quality signatures' present but declares no view_glob",
+  "views_scanned": 0,
+  "violations": [],
+  "summary": "SKIP \u2014 '## UI quality signatures' present but declares no view_glob",
+  "next_action": "No action \u2014 this check does not apply to the current project/pack."
+}
