@@ -1,18 +1,35 @@
 # WeeMeet — Real-Time Team Progress & Meeting Noteker
 
-WeeMeet is a production-grade, offline-ready web application built to track team progress reports and meeting notes in real-time. Designed to replace manual text-file meeting notes, it provides structured task tracking, PIC/member management, progress status updates, and audit trails.
+WeeMeet is a production-grade, offline-ready web application built to track team progress reports and meeting notes in real-time. Designed to replace manual text-file meeting notes, it provides structured task tracking, PIC/member management, parameter-driven task statuses, dedicated Admin Dashboards, and robust audit trails.
 
-## Tech Stack
-- **Backend**: Spring Boot 2.7.18 (Java 8 compatible)
-- **Database**: PostgreSQL (Managed strictly via Manual SQL execution & Flyway validation)
-- **Database Migration**: Flyway (`ddl-auto=validate`)
-- **Frontend**: Thymeleaf, HTML5, Standalone CSS & CoolAdmin Theme (100% offline-ready, zero external CDN dependencies)
-- **Build Tool**: Apache Maven
-- **Container / Server**: Apache Tomcat 9.0.40 (WAR deployment via SDKMAN)
+## Tech Stack & Architecture
+- **Backend**: Spring Boot 2.7.18 (Java 8 / OpenJDK 8)
+- **Database**: PostgreSQL (`localhost:5432/weemeet_db`)
+- **ORM / JPA**: Spring Data Hibernate (`spring.jpa.hibernate.ddl-auto=validate` — strict schema validation without auto-generation)
+- **Database Migrations**: 100% Manual Versioned SQL Scripts (Flyway completely removed)
+- **Frontend & Themes**: Thymeleaf, Bootstrap 5.3.9, FontAwesome 7, CoolAdmin Theme Assets (100% offline-ready, zero external CDN dependencies except Rsms Inter font)
+- **Build Tool**: Apache Maven (Packaging layout: `WAR`)
+- **Server**: Apache Tomcat 9.0.40 (Managed via SDKMAN)
 
 ---
 
-## 1. Environment Setup
+## 1. Project Features & Milestones
+
+### Milestone 1: Core Meeting Dashboard & CRUD
+- **Meeting Dashboard (`/`)**: Option 2 Per-User Kanban Swimlanes grouped by dynamic task statuses, allowing side-by-side team progress tracking during meetings.
+- **Detailed PIC View**: Filter tasks by specific team members or progress statuses with intuitive select dropdowns and reset buttons.
+- **Task Management**: Add new tasks with auto-assigned task numbers mapped to PICs, edit task titles, statuses, and meeting notes via modal dialogs, and delete tasks with theme-styled confirmation modals (`weemeetConfirmModal`).
+- **Dark / Light Mode**: Instant header sun/moon theme toggle persisting user preference in `localStorage`.
+
+### Milestone 2: Admin Dashboard & Parameterized Statuses
+- **Admin Dashboard (`/admin`)**: Clean, collapsible sidebar navigation with dedicated management pages.
+- **Team Members Management (`/admin/users`)**: Full CRUD operations for team members (Add, Edit, Delete) via Bootstrap 5 modal dialogs.
+- **Task Statuses Management (`/admin/statuses`)**: Dynamic database-backed task status parameters with customizable badge styles and display order.
+- **Custom Error Handling (`error.html`)**: Polished CoolAdmin-themed error page for 404/500/unhandled exceptions, replacing Tomcat default error pages.
+
+---
+
+## 2. Local Environment Setup
 
 ### Prerequisites
 - Java Development Kit (JDK) 8 (Managed via SDKMAN)
@@ -21,40 +38,32 @@ WeeMeet is a production-grade, offline-ready web application built to track team
 - PostgreSQL 12+ (Running on `localhost:5432`)
 
 ### Database Creation
-Create the PostgreSQL database before running or deploying the app:
-```sql
-CREATE DATABASE weemeet_db;
+Create the PostgreSQL database once for initial setup:
+```bash
+psql -h localhost -U postgres -c "CREATE DATABASE weemeet_db;"
 ```
 
 ### Configuration (`application.properties`)
-Update `src/main/resources/application.properties` with your database and mail settings. **Never commit sensitive credentials or confidential files (like `notes.txt`) to version control.**
-
+Verify `src/main/resources/application.properties` targets your database. **Never commit credentials or confidential files (like `notes.txt`) to git.**
 ```properties
 spring.datasource.url=jdbc:postgresql://localhost:5432/weemeet_db
 spring.datasource.username=postgres
 spring.datasource.password=postgres
 spring.datasource.driver-class-name=org.postgresql.Driver
 
-# STRICT DDL POLICY: Never use ddl-auto=update or create. We use validate to ensure schema matches entity definitions.
+# STRICT DDL POLICY: ddl-auto=validate ensures schema matches entity definitions without auto-modifying tables.
 spring.jpa.hibernate.ddl-auto=validate
-spring.flyway.enabled=true
-spring.flyway.baseline-on-migrate=true
+spring.jpa.show-sql=false
 ```
 
 ---
 
-## 2. Deployment & Migration Workflow (Manual SQL Migration)
+## 3. Database Migration Workflow (Manual SQL Execution)
 
-In production and offline environments, database migrations are performed **manually** by executing versioned SQL scripts against PostgreSQL before deploying the WAR artifact.
+This project **does not use Flyway or automatic DDL updates (`ddl-auto=update`/`create`)**. All schema changes and seeds are managed via versioned SQL scripts located in `src/main/resources/db/migration/`.
 
-### Step 1: Execute SQL Migration Scripts Manually
-Before starting Tomcat or deploying the WAR file, run the versioned SQL scripts located in `src/main/resources/db/migration/` against your PostgreSQL database (`weemeet_db`):
-- `V1__init_schema.sql` — Creates relational tables (`users`, `tasks`, `meeting_sessions`, `task_histories`, `moderator_requests`).
-- `V2__seed_data.sql` — Seeds PICs (team members) and initial tasks.
-- `V3__status_table.sql` — Creates and seeds dynamic parameter table for task statuses (`statuses`).
-- `V4__fix_badge_styles.sql` — Configures status badge styling classes.
-
-You can run them via `psql` or your preferred PostgreSQL client:
+### Incremental Migrations (Without Recreating Database)
+For normal incremental updates on existing databases, run new or unapplied migration scripts sequentially:
 ```bash
 psql -h localhost -U postgres -d weemeet_db -f src/main/resources/db/migration/V1__init_schema.sql
 psql -h localhost -U postgres -d weemeet_db -f src/main/resources/db/migration/V2__seed_data.sql
@@ -62,14 +71,20 @@ psql -h localhost -U postgres -d weemeet_db -f src/main/resources/db/migration/V
 psql -h localhost -U postgres -d weemeet_db -f src/main/resources/db/migration/V4__fix_badge_styles.sql
 ```
 
-### Step 2: Package the WAR File
-After manual database preparation, build the production WAR artifact:
+*(Note: If performing a complete fresh setup from scratch, you can use `setup-database.sh` which automates dropping/recreating the database, running all manual migration scripts, packaging the WAR, and deploying to Tomcat).*
+
+---
+
+## 4. Compiling and Deploying to Standalone Tomcat
+
+### Step 1: Package the WAR File
+Compile and package the project into a standalone WAR artifact using Maven:
 ```bash
 mvn clean package -DskipTests
 ```
 This generates `target/weemeet.war`.
 
-### Step 3: Deploy WAR to Tomcat
+### Step 2: Deploy to Tomcat `webapps`
 Copy the compiled WAR file into Tomcat's `webapps` directory (leaving the default `ROOT` app untouched):
 ```bash
 cp target/weemeet.war /root/.sdkman/candidates/tomcat/current/webapps/weemeet.war
@@ -77,9 +92,9 @@ cp target/weemeet.war /root/.sdkman/candidates/tomcat/current/webapps/weemeet.wa
 
 ---
 
-## 3. Starting and Stopping Apache Tomcat (SDKMAN)
+## 5. Starting and Stopping Apache Tomcat (SDKMAN)
 
-To manage Apache Tomcat 9.0.40 using SDKMAN:
+To manage Apache Tomcat 9.0.40 via SDKMAN:
 
 ### Start Tomcat
 ```bash
@@ -91,11 +106,12 @@ To manage Apache Tomcat 9.0.40 using SDKMAN:
 /root/.sdkman/candidates/tomcat/current/bin/shutdown.sh
 ```
 
-Access the application at `http://localhost:8080/weemeet/`.
+Access the deployed application at:
+`http://localhost:8080/weemeet/`
 
 ---
 
-## 4. Security & Offline Guarantee
-- **Air-Gapped / Offline Ready**: All CSS, JS, and vendor assets (Bootstrap 5, FontAwesome, CoolAdmin theme) are bundled locally under `src/main/resources/static/`. No external CDN calls are made.
-- **No Credentials or Confidential Files in Git**: Database passwords, SMTP credentials, and confidential meeting notes (`notes.txt`) are excluded via `.gitignore` and never committed.
-- **Strict Validation Policy (`ddl-auto=validate`)**: Hibernate never automatically alters database tables. All schema updates are strictly governed by manual SQL migration scripts.
+## 6. Security & Offline Guarantee
+- **Air-Gapped / Offline Ready**: All CSS, JS, and vendor assets (Bootstrap 5, FontAwesome, CoolAdmin theme) are bundled locally under `src/main/resources/static/`. No external CDN calls are made (except Rsms Inter font).
+- **No Credentials in Git**: Database passwords and credentials are excluded via `.gitignore` and never committed.
+- **Strict Validation (`ddl-auto=validate`)**: Hibernate never automatically alters database tables in production.
