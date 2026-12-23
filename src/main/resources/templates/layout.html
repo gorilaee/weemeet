@@ -79,7 +79,10 @@
         <div class="section__content section__content--p30">
           <div class="container-fluid">
             <div class="header-wrap d-flex justify-content-between align-items-center py-2">
-              <h3 class="title-3 m-0 fs-6 fw-bold text-dark" th:text="${headerTitle != null ? headerTitle : 'Meeting & Progress Tracker'}">Dashboard</h3>
+              <h3 class="title-3 m-0 fs-6 fw-bold text-dark d-flex align-items-center gap-2">
+                <span class="badge bg-dark text-white px-2 py-1 shadow-sm">WM</span>
+                <span th:text="${headerTitle != null ? headerTitle : 'WeeMeet Dashboard'}">WeeMeet</span>
+              </h3>
               <div class="header-button d-flex align-items-center gap-2">
                 <a th:if="${activeTab == 'dashboard'}" th:href="@{/admin}" class="btn btn-sm btn-outline-dark fw-semibold">
                   <i class="fa-solid fa-gear me-1"></i> Admin Dashboard
@@ -126,7 +129,49 @@
     </div>
   </div>
 
-  <!-- Global Edit Task Modal -->
+  <!-- Global Add Task Modal -->
+  <div class="modal fade" id="addTaskModal" tabindex="-1" aria-labelledby="addTaskModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content shadow-lg border-0">
+        <form th:action="@{/tasks/save}" method="post">
+          <div class="modal-header bg-dark text-white py-3">
+            <h5 class="modal-title fw-bold fs-6" id="addTaskModalLabel"><i class="fa-solid fa-plus-circle me-2"></i> Add New Task for PIC</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body p-4">
+            <input type="hidden" id="addUserId" name="userId" />
+            <input type="hidden" id="addRedirectPicId" name="redirectPicId" value="" />
+            <div class="mb-3">
+              <label class="form-label fw-semibold small text-muted">Assigned PIC</label>
+              <input type="text" id="addPicNameDisplay" class="form-control bg-light fw-semibold" readonly />
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold small text-muted">Task Number (Auto-assigned)</label>
+              <input type="number" id="addTaskNumber" name="taskNumber" class="form-control bg-light" readonly required />
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold small text-muted">Task Title / Description</label>
+              <textarea id="addTaskTitle" name="title" rows="2" class="form-control" placeholder="Describe task..." required></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold small text-muted">Initial Status</label>
+              <select id="addTaskStatus" name="status" class="form-select" required>
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold small text-muted">Initial Notes</label>
+              <textarea id="addTaskNotes" name="notes" rows="2" class="form-control" placeholder="Optional notes..."></textarea>
+            </div>
+          </div>
+          <div class="modal-footer bg-light py-2">
+            <button type="button" class="btn btn-sm btn-secondary px-3" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-sm btn-dark px-4 fw-semibold"><i class="fa-solid fa-check me-1"></i> Save Task</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
   <div class="modal fade" id="editTaskModal" tabindex="-1" aria-labelledby="editTaskModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content shadow-lg border-0">
@@ -138,6 +183,10 @@
           <div class="modal-body p-4">
             <input type="hidden" id="editTaskId" name="taskId" />
             <input type="hidden" id="editRedirectPicId" name="redirectPicId" value="" />
+            <div class="mb-3">
+              <label class="form-label fw-semibold small text-muted">Assigned PIC</label>
+              <input type="text" id="editPicNameDisplay" class="form-control bg-light fw-semibold" readonly />
+            </div>
             <div class="mb-3">
               <label class="form-label fw-semibold small text-muted">Task Description / Title</label>
               <textarea id="editTaskTitle" name="title" rows="2" class="form-control" required></textarea>
@@ -176,11 +225,13 @@
           const status = editBtn.getAttribute('data-task-status');
           const notes = editBtn.getAttribute('data-task-notes') || '';
           const picId = editBtn.getAttribute('data-pic-id') || '';
+          const picName = editBtn.getAttribute('data-pic-name') || 'Assigned PIC';
 
           document.getElementById('editTaskId').value = id;
           document.getElementById('editTaskTitle').value = title;
           document.getElementById('editTaskNotes').value = notes;
           document.getElementById('editRedirectPicId').value = picId;
+          document.getElementById('editPicNameDisplay').value = picName;
 
           const statusSelect = document.getElementById('editTaskStatus');
           const pageStatusSelect = document.querySelector('select[name="status"]');
@@ -201,6 +252,42 @@
           if (modalEl) {
             const editModal = new bootstrap.Modal(modalEl);
             editModal.show();
+          }
+        }
+
+        // Add task handler
+        const addBtn = e.target.closest('.js-add-task-btn');
+        if (addBtn) {
+          e.preventDefault();
+          const userId = addBtn.getAttribute('data-user-id');
+          const userName = addBtn.getAttribute('data-user-name');
+          const nextNum = addBtn.getAttribute('data-next-num') || '1';
+
+          document.getElementById('addUserId').value = userId;
+          document.getElementById('addRedirectPicId').value = userId;
+          document.getElementById('addPicNameDisplay').value = userName;
+          document.getElementById('addTaskNumber').value = nextNum;
+          document.getElementById('addTaskTitle').value = '';
+          document.getElementById('addTaskNotes').value = '';
+
+          const addStatusSelect = document.getElementById('addTaskStatus');
+          const pageStatusSelect = document.querySelector('select[name="status"]');
+          if (pageStatusSelect && addStatusSelect.options.length <= 1) {
+            addStatusSelect.innerHTML = '';
+            for (let opt of pageStatusSelect.options) {
+              if (opt.value) {
+                const newOpt = document.createElement('option');
+                newOpt.value = opt.value;
+                newOpt.textContent = opt.textContent;
+                addStatusSelect.appendChild(newOpt);
+              }
+            }
+          }
+
+          const addModalEl = document.getElementById('addTaskModal');
+          if (addModalEl) {
+            const addModal = new bootstrap.Modal(addModalEl);
+            addModal.show();
           }
         }
       });
@@ -233,6 +320,16 @@
             const num = form.getAttribute('data-task-num');
             const title = form.getAttribute('data-task-title');
             msg = `You are about to permanently delete <strong>Task #${num}</strong> ("${title}").<br/><br/><span class='text-danger fw-bold'>Warning:</span> This action cannot be undone. All notes and tracking records for this task will be removed.`;
+          } else if (!msg && actionType === 'delete-user') {
+            const name = form.getAttribute('data-user-name');
+            const email = form.getAttribute('data-user-email');
+            const role = form.getAttribute('data-user-role');
+            msg = `You are about to permanently delete team member <strong>${name}</strong> (${email}, Role: ${role}).<br/><br/><span class='text-danger fw-bold'>Warning:</span> All tasks assigned to this team member will also be permanently deleted from the database.`;
+          } else if (!msg && actionType === 'delete-status') {
+            const statusName = form.getAttribute('data-status-name');
+            const statusCode = form.getAttribute('data-status-code');
+            const statusOrder = form.getAttribute('data-status-order');
+            msg = `You are about to permanently delete task status option <strong>${statusName}</strong> (Code: <code>${statusCode}</code>, Order: ${statusOrder}).<br/><br/><span class='text-danger fw-bold'>Warning:</span> Ensure no tasks are currently assigned to this status before proceeding.`;
           }
           if (!msg) {
             msg = 'Are you sure you want to proceed with this action?';
