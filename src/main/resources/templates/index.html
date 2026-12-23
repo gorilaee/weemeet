@@ -5,6 +5,54 @@
 </head>
 <body>
   <section>
+    <!-- Live Meeting Session Control Banner -->
+    <div class="card shadow-sm border-0 mb-4 bg-gradient text-white" style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);">
+      <div class="card-body p-4 d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+        <div class="d-flex align-items-center gap-3">
+          <div class="p-3 rounded-circle bg-white bg-opacity-10 text-warning fs-3">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+          </div>
+          <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <h4 class="fw-bold mb-0 text-white">Live Meeting Session</h4>
+              <span th:if="${activeSession != null}" class="badge bg-success">ACTIVE</span>
+              <span th:unless="${activeSession != null}" class="badge bg-secondary">NOT STARTED</span>
+            </div>
+            <p class="text-light mb-0 small" th:if="${activeSession != null}">
+              Started at <span th:text="${#temporals.format(activeSession.startTime, 'HH:mm:ss dd-MMM-yyyy')}">10:00:00</span>
+              <span th:if="${activeSession.moderator != null}"> · Moderator: <strong th:text="${activeSession.moderator.name}">Joko</strong></span>
+            </p>
+            <p class="text-light mb-0 small" th:unless="${activeSession != null}">
+              Click "Start Meeting" to begin tracking live meeting duration and team progress.
+            </p>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+          <!-- Timer Display -->
+          <div th:if="${activeSession != null}" class="bg-dark bg-opacity-50 px-3 py-2 rounded border border-secondary text-center">
+            <small class="d-block text-muted text-uppercase" style="font-size: 0.65rem;">Session Duration</small>
+            <span id="live-meeting-timer" class="font-monospace fw-bold text-success fs-5">00:00:00</span>
+          </div>
+
+          <!-- Actions -->
+          <div th:if="${activeSession == null}">
+            <form th:action="@{/meetings/start}" method="post">
+              <button type="submit" class="btn btn-success fw-semibold px-4 py-2 shadow-sm">
+                <i class="fa-solid fa-play me-2"></i> Start Meeting
+              </button>
+            </form>
+          </div>
+          <div th:if="${activeSession != null}">
+            <form th:action="@{/meetings/end}" method="post" class="needs-confirmation" data-action-type="end-meeting">
+              <button type="submit" class="btn btn-danger fw-semibold px-4 py-2 shadow-sm">
+                <i class="fa-solid fa-stop me-2"></i> End Meeting
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Selected PIC Header (if filtered) -->
     <div th:if="${selectedUser != null}" class="alert alert-dark d-flex justify-content-between align-items-center mb-4 p-4 shadow-sm">
       <div>
@@ -204,6 +252,40 @@
       </div>
 
     </div>
+
+    <script th:inline="javascript">
+      /*<![CDATA[*/
+      const activeStartTimeEpoch = /*[[${activeStartTimeEpoch}]]*/ null;
+      const isActive = /*[[${activeSession != null}]]*/ false;
+
+      if (isActive && activeStartTimeEpoch) {
+        function updateTimer() {
+          const now = new Date().getTime();
+          const diff = Math.floor((now - activeStartTimeEpoch) / 1000);
+          if (diff >= 0) {
+            const hours = Math.floor(diff / 3600).toString().padStart(2, '0');
+            const minutes = Math.floor((diff % 3600) / 60).toString().padStart(2, '0');
+            const seconds = (diff % 60).toString().padStart(2, '0');
+            const timerEl = document.getElementById('live-meeting-timer');
+            if (timerEl) {
+              timerEl.textContent = `${hours}:${minutes}:${seconds}`;
+            }
+          }
+        }
+        updateTimer();
+        setInterval(updateTimer, 1000);
+
+        // 5-second polling refresh (pauses if modal or input focus is active)
+        setInterval(() => {
+          const modalOpen = document.querySelector('.modal.show');
+          const editing = document.querySelector('input:focus, textarea:focus, select:focus');
+          if (!modalOpen && !editing) {
+            window.location.reload();
+          }
+        }, 5000);
+      }
+      /*]]>*/
+    </script>
   </section>
 </body>
 </html>
