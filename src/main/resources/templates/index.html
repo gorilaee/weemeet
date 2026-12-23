@@ -59,12 +59,12 @@
       <a th:href="@{/}" class="btn btn-light btn-sm fw-semibold">Clear Filter</a>
     </div>
 
-    <!-- 3. Tasks List Table with Filters -->
-    <div class="card shadow-sm border-0 mb-5">
-      <div class="card-header bg-white py-3 d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+    <!-- 3. Tasks Kanban Board -->
+    <div class="mb-5">
+      <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
         <div>
-          <h5 class="card-title mb-0 fw-bold text-dark" th:text="${selectedUser != null ? 'Tasks for ' + selectedUser.name : 'All Tasks & Progress'}">All Tasks & Progress</h5>
-          <small class="text-muted" th:text="${#lists.size(tasks) + ' tasks found'}">0 tasks</small>
+          <h5 class="fw-bold text-dark mb-0" th:text="${selectedUser != null ? 'Tasks Kanban for ' + selectedUser.name : 'All Tasks & Progress (Kanban Board)'}">Kanban Board</h5>
+          <small class="text-muted" th:text="${#lists.size(tasks) + ' total tasks found'}">0 tasks</small>
         </div>
         <form method="get" th:action="@{/}" class="row g-2 align-items-center w-100 w-lg-auto">
           <div class="col-12 col-sm-4">
@@ -90,70 +90,69 @@
           </div>
         </form>
       </div>
-      <div class="card-body p-0">
-        <div class="table-responsive">
-          <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
-              <tr>
-                <th class="ps-3">PIC</th>
-                <th>No.</th>
-                <th>Task Description</th>
-                <th>Status</th>
-                <th>Notes</th>
-                <th class="text-end pe-3">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr th:each="t : ${tasks}">
-                <td class="ps-3 fw-semibold">
-                  <a th:href="@{/(picId=${t.user.id})}" class="text-decoration-none" th:text="${t.user.name}">PIC</a>
-                </td>
-                <td>
-                  <span class="badge bg-light text-dark border" th:text="${t.taskNumber}">1</span>
-                </td>
-                <td th:text="${t.title}" style="max-width: 250px;">Task Title</td>
-                <td>
-                  <span class="badge" th:classappend="${t.statusBadgeStyle}" th:text="${t.statusName}">TODO</span>
-                </td>
-                <td class="text-muted small" th:text="${t.notes}">Notes</td>
-                <td class="text-end pe-3">
-                  <div class="dropdown d-inline-block">
-                    <button class="btn btn-sm btn-light border dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                      Update
-                    </button>
-                    <ul class="dropdown-menu shadow">
-                      <li th:each="s : ${statuses}">
-                        <form th:action="@{/tasks/update-status}" method="post" class="d-inline needs-confirmation"
-                              data-action-type="update-status"
-                              th:data-task-num="${t.taskNumber}"
-                              th:data-task-title="${t.title}"
-                              th:data-current-status="${t.statusName}"
-                              th:data-current-badge="${t.statusBadgeStyle}"
-                              th:data-new-status="${s.name}"
-                              th:data-new-badge="${s.badgeStyle}">
-                          <input type="hidden" name="taskId" th:value="${t.id}" />
-                          <input type="hidden" name="status" th:value="${s.code}" />
-                          <input type="hidden" name="redirectPicId" th:value="${selectedUser != null ? selectedUser.id : ''}" />
-                          <button type="submit" class="dropdown-item small" th:text="${s.name}">TODO</button>
-                        </form>
-                      </li>
-                    </ul>
-                  </div>
-                  <form th:action="@{/tasks/{id}/delete(id=${t.id})}" method="post" class="d-inline needs-confirmation ms-1"
-                        data-action-type="delete-task"
-                        th:data-task-num="${t.taskNumber}"
-                        th:data-task-title="${t.title}">
-                    <input type="hidden" name="redirectPicId" th:value="${selectedUser != null ? selectedUser.id : ''}" />
-                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
-                  </form>
-                </td>
-              </tr>
-              <tr th:if="${#lists.isEmpty(tasks)}">
-                <td colspan="6" class="text-center py-5 text-muted">No tasks recorded yet. Add one above!</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+
+      <div class="kanban-board" id="weemeet-kanban-board">
+        <section class="kanban-col" th:each="s : ${statuses}" th:data-status="${s.code}">
+          <header class="kanban-col__header">
+            <h2 class="kanban-col__title">
+              <span class="kanban-col__rail" th:classappend="${s.badgeStyle != null ? 'bg-' + s.badgeStyle : 'bg-secondary'}"></span>
+              <span th:text="${s.name}">STATUS</span>
+              <span class="kanban-col__count" th:text="${#lists.size(tasks.?[status == s.code])}">0</span>
+            </h2>
+          </header>
+          <div class="kanban-col__list">
+            <article class="kanban-card" th:each="t : ${tasks.?[status == s.code]}">
+              <div class="kanban-card__labels d-flex justify-content-between align-items-center">
+                <span class="badge" th:classappend="${t.statusBadgeStyle}" th:text="${'#' + t.taskNumber + ' ' + t.statusName}">TODO</span>
+                <div class="dropdown">
+                  <button class="btn btn-sm btn-light border p-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fa-solid fa-ellipsis-vertical"></i>
+                  </button>
+                  <ul class="dropdown-menu shadow dropdown-menu-end">
+                    <li><h6 class="dropdown-header small">Move to status:</h6></li>
+                    <li th:each="targetStatus : ${statuses}" th:if="${targetStatus.code != s.code}">
+                      <form th:action="@{/tasks/update-status}" method="post" class="needs-confirmation"
+                            data-action-type="update-status"
+                            th:data-task-num="${t.taskNumber}"
+                            th:data-task-title="${t.title}"
+                            th:data-current-status="${t.statusName}"
+                            th:data-current-badge="${t.statusBadgeStyle}"
+                            th:data-new-status="${targetStatus.name}"
+                            th:data-new-badge="${targetStatus.badgeStyle}">
+                        <input type="hidden" name="taskId" th:value="${t.id}" />
+                        <input type="hidden" name="status" th:value="${targetStatus.code}" />
+                        <input type="hidden" name="redirectPicId" th:value="${selectedUser != null ? selectedUser.id : ''}" />
+                        <button type="submit" class="dropdown-item small" th:text="${targetStatus.name}">Status</button>
+                      </form>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                      <form th:action="@{/tasks/{id}/delete(id=${t.id})}" method="post" class="needs-confirmation"
+                            data-action-type="delete-task"
+                            th:data-task-num="${t.taskNumber}"
+                            th:data-task-title="${t.title}">
+                        <input type="hidden" name="redirectPicId" th:value="${selectedUser != null ? selectedUser.id : ''}" />
+                        <button type="submit" class="dropdown-item small text-danger"><i class="fa-solid fa-trash me-1"></i> Delete Task</button>
+                      </form>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+              <p class="kanban-card__title fw-semibold text-dark mt-2 mb-2" th:text="${t.title}">Task title</p>
+              <div class="kanban-card__footer d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+                <span class="kanban-card__meta text-muted small">
+                  <i class="fa-solid fa-user me-1"></i><a th:href="@{/(picId=${t.user.id})}" class="text-decoration-none text-dark fw-semibold" th:text="${t.user.name}">PIC</a>
+                </span>
+                <span class="kanban-card__meta text-muted small" th:if="${t.notes != null && !t.notes.isEmpty()}">
+                  <i class="fa-regular fa-comment me-1" th:title="${t.notes}"></i> Note
+                </span>
+              </div>
+            </article>
+            <div th:if="${#lists.isEmpty(tasks.?[status == s.code])}" class="text-center py-4 text-muted small fst-italic">
+              No tasks in this column
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   </section>
