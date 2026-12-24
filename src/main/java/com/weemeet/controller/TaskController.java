@@ -1,8 +1,10 @@
 package com.weemeet.controller;
 
+import com.weemeet.model.MeetingSession;
 import com.weemeet.model.Task;
 import com.weemeet.model.TaskStatus;
 import com.weemeet.model.User;
+import com.weemeet.repository.MeetingSessionRepository;
 import com.weemeet.repository.TaskRepository;
 import com.weemeet.repository.TaskStatusRepository;
 import com.weemeet.repository.UserRepository;
@@ -13,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Controller
@@ -27,6 +30,9 @@ public class TaskController {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private MeetingSessionRepository meetingSessionRepository;
 
     private void enrichTasks(List<Task> tasks) {
         List<TaskStatus> statuses = taskStatusRepository.findAll();
@@ -103,6 +109,12 @@ public class TaskController {
             List<Task> uTasks = taskRepository.findByUserOrderByTaskNumberAsc(u);
             int maxNum = uTasks.stream().mapToInt(Task::getTaskNumber).max().orElse(0);
             nextTaskNumbers.put(u.getId(), maxNum + 1);
+        }
+
+        Optional<MeetingSession> activeSession = meetingSessionRepository.findByStatus(MeetingSession.SessionStatus.ACTIVE);
+        model.addAttribute("activeSession", activeSession.orElse(null));
+        if (activeSession.isPresent() && activeSession.get().getStartTime() != null) {
+            model.addAttribute("activeStartTimeEpoch", activeSession.get().getStartTime().atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli());
         }
 
         model.addAttribute("tasks", tasks);
