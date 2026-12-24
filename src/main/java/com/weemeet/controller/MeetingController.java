@@ -50,4 +50,21 @@ public class MeetingController {
         }
         return "redirect:/";
     }
+
+    @org.springframework.web.bind.annotation.GetMapping("/meetings/api/status")
+    @org.springframework.web.bind.annotation.ResponseBody
+    public java.util.Map<String, Object> getMeetingStatus() {
+        Optional<MeetingSession> activeSession = meetingSessionRepository.findByStatus(MeetingSession.SessionStatus.ACTIVE);
+        java.util.Map<String, Object> res = new java.util.HashMap<>();
+        if (activeSession.isPresent() && activeSession.get().getStatus() == MeetingSession.SessionStatus.ACTIVE) {
+            MeetingSession session = activeSession.get();
+            res.put("active", true);
+            long epoch = session.getStartTime() != null ? session.getStartTime().atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() : 0L;
+            res.put("startTimeEpoch", epoch);
+        } else {
+            res.put("active", false);
+            res.put("startTimeEpoch", 0L);
+        }
+        return res;
+    }
 }
