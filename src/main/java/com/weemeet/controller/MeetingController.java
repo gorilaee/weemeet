@@ -225,14 +225,20 @@ public class MeetingController {
         response.setHeader("Content-Disposition", "attachment; filename=\"" + csvFilename + "\"");
 
         StringBuilder sb = new StringBuilder();
-        sb.append("ID,Task Title,PIC Name,Status,Notes,Updated At\n");
-        for (Task t : taskRepository.findAll()) {
-            sb.append(t.getId()).append(",");
-            sb.append("\"").append(t.getTitle().replace("\"", "\"\"")).append("\",");
+        sb.append("PIC Name,Task #,Task Title,Progress Note,Task Status,Last Update\n");
+
+        List<Task> tasks = taskRepository.findAll().stream()
+                .sorted(Comparator.comparing((Task t) -> t.getUser() != null ? t.getUser().getName() : "")
+                        .thenComparing(Task::getTaskNumber))
+                .collect(Collectors.toList());
+
+        for (Task t : tasks) {
             sb.append("\"").append(t.getUser() != null ? t.getUser().getName().replace("\"", "\"\"") : "Unassigned").append("\",");
+            sb.append(t.getTaskNumber()).append(",");
+            sb.append("\"").append(t.getTitle() != null ? t.getTitle().replace("\"", "\"\"") : "").append("\",");
+            sb.append("\"").append(t.getNotes() != null ? t.getNotes().replace("\"", "\"\"").replace("\n", " ") : "-").append("\",");
             sb.append("\"").append(t.getStatus() != null ? t.getStatus() : "").append("\",");
-            sb.append("\"").append(t.getNotes() != null ? t.getNotes().replace("\"", "\"\"").replace("\n", " ") : "").append("\",");
-            sb.append(t.getUpdatedAt()).append("\n");
+            sb.append("\"").append(t.getUpdatedAt() != null ? t.getUpdatedAt().toString() : "-").append("\"\n");
         }
         response.getWriter().write(sb.toString());
     }
