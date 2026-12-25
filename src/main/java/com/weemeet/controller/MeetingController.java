@@ -1,20 +1,34 @@
 package com.weemeet.controller;
 
 import com.weemeet.model.MeetingSession;
-import com.weemeet.model.User;
+import com.weemeet.model.MeetingAuditLog;
+import com.weemeet.model.ModeratorRequest;
+import com.weemeet.model.Task;
 import com.weemeet.repository.MeetingSessionRepository;
+import com.weemeet.repository.MeetingAuditLogRepository;
 import com.weemeet.repository.UserRepository;
+import com.weemeet.repository.ModeratorRequestRepository;
+import com.weemeet.repository.TaskRepository;
+import com.weemeet.service.EmailService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-
-import java.time.LocalDateTime;
-import java.util.Optional;
-
-import com.weemeet.model.ModeratorRequest;
-import com.weemeet.repository.ModeratorRequestRepository;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import javax.servlet.http.HttpSession;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Controller
 public class MeetingController {
@@ -23,16 +37,19 @@ public class MeetingController {
     private MeetingSessionRepository meetingSessionRepository;
 
     @Autowired
+    private MeetingAuditLogRepository meetingAuditLogRepository;
+
+    @Autowired
     private UserRepository userRepository;
 
     @Autowired
     private ModeratorRequestRepository moderatorRequestRepository;
 
     @Autowired
-    private com.weemeet.service.EmailService emailService;
+    private EmailService emailService;
 
     @Autowired
-    private com.weemeet.repository.TaskRepository taskRepository;
+    private TaskRepository taskRepository;
 
     @PostMapping("/meetings/request-start")
     public String requestMeetingStart(RedirectAttributes redirectAttributes) {
@@ -42,7 +59,7 @@ public class MeetingController {
         if (!hasPending) {
             ModeratorRequest req = new ModeratorRequest();
             req.setUser(null);
-            req.setToken(java.util.UUID.randomUUID().toString());
+            req.setToken(UUID.randomUUID().toString());
             req.setStatus(ModeratorRequest.RequestStatus.PENDING);
             req.setRequestedAt(LocalDateTime.now());
             moderatorRequestRepository.save(req);
@@ -54,31 +71,19 @@ public class MeetingController {
 
             emailService.sendEmail("head.dept@weemeet.internal", subject, body);
 
+            // Log audit
+            MeetingAuditLog log = new MeetingAuditLog();
+            log.setAction("MEETING_REQUESTED");
+            log.setDetails("Meeting start requested and approval email dispatched to Head of Department.");
+            meetingAuditLogRepository.save(log);
+
             redirectAttributes.addFlashAttribute("successMessage", "Approval request sent to Head of Department. Check email for approval link.");
         }
         return "redirect:/";
     }
 
-    @PostMapping("/meetings/start")
-    public String startMeeting(@RequestParam(required = false) Long moderatorId) {
-        Optional<MeetingSession> active = meetingSessionRepository.findByStatus(MeetingSession.SessionStatus.ACTIVE);
-        if (!active.isPresent()) {
-            MeetingSession session = new MeetingSession();
-            session.setStartTime(LocalDateTime.now());
-            session.setStatus(MeetingSession.SessionStatus.ACTIVE);
-            if (moderatorId != null) {
-                userRepository.findById(moderatorId).ifPresent(session::setModerator);
-            } else {
-                // Default to first user or moderator role if available
-                userRepository.findAll().stream().findFirst().ifPresent(session::setModerator);
-            }
-            meetingSessionRepository.save(session);
-        }
-        return "redirect:/";
-    }
-
     @PostMapping("/meetings/start-with-token")
-    public String startMeetingWithToken(@RequestParam String token, javax.servlet.http.HttpSession session, RedirectAttributes redirectAttributes) {
+    public String startMeetingWithToken(@RequestParam String token, HttpSession session, RedirectAttributes redirectAttributes) {
         Optional<ModeratorRequest> reqOpt = moderatorRequestRepository.findByToken(token);
         if (reqOpt.isPresent() && reqOpt.get().getStatus() == ModeratorRequest.RequestStatus.APPROVED) {
             ModeratorRequest req = reqOpt.get();
@@ -96,6 +101,12 @@ public class MeetingController {
 
                 session.setAttribute("isModerator", true);
 
+                // Log audit
+                MeetingAuditLog log = new MeetingAuditLog();
+                log.setAction("MEETING_STARTED");
+                log.setDetails("Meeting session started successfully using token verification.");
+                meetingAuditLogRepository.save(log);
+
                 redirectAttributes.addFlashAttribute("successMessage", "Meeting successfully started via meeting token!");
             } else {
                 redirectAttributes.addFlashAttribute("errorMessage", "A meeting session is already active.");
@@ -108,49 +119,128 @@ public class MeetingController {
 
     @PostMapping("/meetings/cancel-request")
     public String cancelRequest(RedirectAttributes redirectAttributes) {
-        java.util.List<ModeratorRequest> pendingRequests = moderatorRequestRepository.findAll().stream()
+        List<ModeratorRequest> pendingRequests = moderatorRequestRepository.findAll().stream()
                 .filter(r -> r.getStatus() == ModeratorRequest.RequestStatus.PENDING)
-                .collect(java.util.stream.Collectors.toList());
+                .collect(Collectors.toList());
         for (ModeratorRequest req : pendingRequests) {
             req.setStatus(ModeratorRequest.RequestStatus.REJECTED);
             moderatorRequestRepository.save(req);
         }
+
+        MeetingAuditLog log = new MeetingAuditLog();
+        log.setAction("MEETING_REQUEST_CANCELLED");
+        log.setDetails("Pending meeting start approval request was cancelled.");
+        meetingAuditLogRepository.save(log);
+
         redirectAttributes.addFlashAttribute("successMessage", "Meeting start approval request cancelled.");
         return "redirect:/";
     }
 
     @PostMapping("/meetings/end")
-    public String endMeeting(javax.servlet.http.HttpSession session) {
+    public String endMeeting(HttpSession session) {
         Optional<MeetingSession> active = meetingSessionRepository.findByStatus(MeetingSession.SessionStatus.ACTIVE);
         if (active.isPresent()) {
             MeetingSession mSession = active.get();
-            mSession.setEndTime(LocalDateTime.now());
+            LocalDateTime now = LocalDateTime.now();
+            mSession.setEndTime(now);
             mSession.setStatus(MeetingSession.SessionStatus.CLOSED);
+            if (mSession.getStartTime() != null) {
+                long seconds = Duration.between(mSession.getStartTime(), now).getSeconds();
+                mSession.setDurationSeconds(seconds);
+            }
             meetingSessionRepository.save(mSession);
+
+            MeetingAuditLog log = new MeetingAuditLog();
+            log.setAction("MEETING_ENDED");
+            log.setDetails("Meeting session ended. Duration: " + mSession.getFormattedDuration());
+            meetingAuditLogRepository.save(log);
         }
         session.removeAttribute("isModerator");
         return "redirect:/";
     }
 
-    @org.springframework.web.bind.annotation.GetMapping("/meetings/api/status")
-    @org.springframework.web.bind.annotation.ResponseBody
-    public java.util.Map<String, Object> getMeetingStatus() {
+    @GetMapping("/meetings/history")
+    public String meetingHistory(Model model) {
+        List<MeetingSession> pastSessions = meetingSessionRepository.findAll().stream()
+                .sorted(Comparator.comparing(MeetingSession::getId).reversed())
+                .collect(Collectors.toList());
+        List<MeetingAuditLog> auditLogs = meetingAuditLogRepository.findAll().stream()
+                .sorted(Comparator.comparing(MeetingAuditLog::getId).reversed())
+                .collect(Collectors.toList());
+
+        model.addAttribute("pastSessions", pastSessions);
+        model.addAttribute("auditLogs", auditLogs);
+        model.addAttribute("activeTab", "history");
+        return "history";
+    }
+
+    @GetMapping("/meetings/history/{id}")
+    public String meetingSessionDetail(@PathVariable Long id, Model model) {
+        Optional<MeetingSession> sessionOpt = meetingSessionRepository.findById(id);
+        if (!sessionOpt.isPresent()) {
+            return "redirect:/meetings/history";
+        }
+        MeetingSession meetingSession = sessionOpt.get();
+        List<MeetingAuditLog> auditLogs = meetingAuditLogRepository.findAll().stream()
+                .filter(log -> log.getCreatedAt() != null &&
+                        (meetingSession.getStartTime() == null || !log.getCreatedAt().isBefore(meetingSession.getStartTime())) &&
+                        (meetingSession.getEndTime() == null || !log.getCreatedAt().isAfter(meetingSession.getEndTime())))
+                .sorted(Comparator.comparing(MeetingAuditLog::getId).reversed())
+                .collect(Collectors.toList());
+
+        model.addAttribute("meetingSession", meetingSession);
+        model.addAttribute("auditLogs", auditLogs);
+        model.addAttribute("activeTab", "history");
+        return "meeting-detail";
+    }
+
+    @GetMapping("/meetings/export/report")
+    public String exportReport(Model model) {
+        List<MeetingSession> pastSessions = meetingSessionRepository.findAll();
+        List<Task> tasks = taskRepository.findAll();
+        model.addAttribute("pastSessions", pastSessions);
+        model.addAttribute("tasks", tasks);
+        model.addAttribute("generatedAt", LocalDateTime.now());
+        return "report-print";
+    }
+
+    @GetMapping("/meetings/export/csv")
+    public void exportCsv(HttpServletResponse response) throws IOException {
+        response.setContentType("text/csv");
+        response.setHeader("Content-Disposition", "attachment; filename=\"weemeet-report-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")) + ".csv\"");
+
+        StringBuilder sb = new StringBuilder();
+        sb.append("ID,Task Title,PIC Name,Status,Notes,Updated At\n");
+        for (Task t : taskRepository.findAll()) {
+            sb.append(t.getId()).append(",");
+            sb.append("\"").append(t.getTitle().replace("\"", "\"\"")).append("\",");
+            sb.append("\"").append(t.getUser() != null ? t.getUser().getName().replace("\"", "\"\"") : "Unassigned").append("\",");
+            sb.append("\"").append(t.getStatus() != null ? t.getStatus() : "").append("\",");
+            sb.append("\"").append(t.getNotes() != null ? t.getNotes().replace("\"", "\"\"").replace("\n", " ") : "").append("\",");
+            sb.append(t.getUpdatedAt()).append("\n");
+        }
+        response.getWriter().write(sb.toString());
+    }
+
+    @GetMapping("/meetings/api/status")
+    @ResponseBody
+    public Map<String, Object> getMeetingStatus() {
         Optional<MeetingSession> activeSession = meetingSessionRepository.findByStatus(MeetingSession.SessionStatus.ACTIVE);
-        java.util.Map<String, Object> res = new java.util.HashMap<>();
+        Map<String, Object> res = new HashMap<>();
         if (activeSession.isPresent() && activeSession.get().getStatus() == MeetingSession.SessionStatus.ACTIVE) {
             MeetingSession session = activeSession.get();
             res.put("active", true);
-            long epoch = session.getStartTime() != null ? session.getStartTime().atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() : 0L;
+            long epoch = session.getStartTime() != null ? session.getStartTime().atZone(ZoneId.systemDefault()).toInstant().toEpochMilli() : 0L;
             res.put("startTimeEpoch", epoch);
         } else {
             res.put("active", false);
             res.put("startTimeEpoch", 0L);
         }
-        java.util.List<com.weemeet.model.Task> allTasks = taskRepository.findAll();
+        List<Task> allTasks = taskRepository.findAll();
         long maxUpdatedAtEpoch = 0L;
-        for (com.weemeet.model.Task t : allTasks) {
+        for (Task t : allTasks) {
             if (t.getUpdatedAt() != null) {
-                long epoch = t.getUpdatedAt().atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
+                long epoch = t.getUpdatedAt().atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
                 if (epoch > maxUpdatedAtEpoch) {
                     maxUpdatedAtEpoch = epoch;
                 }

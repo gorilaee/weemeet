@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:include="layout :: html(pageTitle='WeeMeet — Meeting Details #' + ${meetingSession.id}, headerTitle='Meeting Session Details', activeTab='history', content=~{::section})">
+<head>
+  <title>Meeting Session Details</title>
+</head>
+<body>
+  <section>
+    <!-- Header Action Bar -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <h4 class="fw-bold text-dark mb-1">
+          Meeting Session <span th:text="${'#' + meetingSession.id}">#1</span>
+        </h4>
+        <p class="text-muted mb-0 small">Detailed view of meeting timeline, duration, and audit logs.</p>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <button onclick="window.print()" class="btn btn-outline-primary btn-sm fw-semibold shadow-sm">
+          <i class="fa-solid fa-print me-1"></i> Print Session Report
+        </button>
+        <a th:href="@{/meetings/history}" class="btn btn-secondary btn-sm fw-semibold">
+          <i class="fa-solid fa-arrow-left me-1"></i> Back to History
+        </a>
+      </div>
+    </div>
+
+    <!-- Session Info Card -->
+    <div class="m-card mb-4 p-4">
+      <h5 class="fw-bold fs-6 mb-3" style="color: var(--m-text);"><i class="fa-solid fa-circle-info text-primary me-2"></i> Session Summary</h5>
+      <div class="row g-3">
+        <div class="col-md-3">
+          <small class="text-uppercase text-muted fw-semibold d-block">Status</small>
+          <span th:if="${meetingSession.status.name() == 'ACTIVE'}" class="badge bg-success mt-1">ACTIVE</span>
+          <span th:unless="${meetingSession.status.name() == 'ACTIVE'}" class="badge bg-secondary mt-1">CLOSED</span>
+        </div>
+        <div class="col-md-3">
+          <small class="text-uppercase text-muted fw-semibold d-block">Start Time</small>
+          <span class="fw-bold" th:text="${meetingSession.startTime != null ? #temporals.format(meetingSession.startTime, 'dd-MMM-yyyy HH:mm:ss') : '-'}">-</span>
+        </div>
+        <div class="col-md-3">
+          <small class="text-uppercase text-muted fw-semibold d-block">End Time</small>
+          <span class="fw-bold" th:text="${meetingSession.endTime != null ? #temporals.format(meetingSession.endTime, 'dd-MMM-yyyy HH:mm:ss') : 'Ongoing'}">-</span>
+        </div>
+        <div class="col-md-3">
+          <small class="text-uppercase text-muted fw-semibold d-block">Duration</small>
+          <span class="fw-bold text-success" th:text="${meetingSession.getFormattedDuration()}">-</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Session Audit Logs -->
+    <div class="m-card p-4">
+      <h5 class="fw-bold fs-6 mb-3" style="color: var(--m-text);"><i class="fa-solid fa-shield-halved text-info me-2"></i> Audit Logs During This Session</h5>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" style="color: var(--m-text);">
+          <thead>
+            <tr style="border-bottom: 2px solid var(--m-border);">
+              <th>Timestamp</th>
+              <th>Action</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:if="${#lists.isEmpty(auditLogs)}">
+              <td colspan="3" class="text-center text-muted py-4">No audit logs recorded for this session time frame.</td>
+            </tr>
+            <tr th:each="log : ${auditLogs}">
+              <td class="small text-muted" th:text="${log.createdAt != null ? #temporals.format(log.createdAt, 'dd-MMM-yyyy HH:mm:ss') : '-'}">-</td>
+              <td>
+                <span class="badge bg-dark text-white font-monospace" th:text="${log.action}">ACTION</span>
+              </td>
+              <td th:text="${log.details}">Details...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

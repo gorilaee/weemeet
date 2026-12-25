@@ -34,6 +34,7 @@
         <div class="container-fluid">
           <ul class="navbar-mobile__list list-unstyled py-2">
             <li><a th:href="@{/}" class="py-2 d-block"><i class="fa-solid fa-tachometer-alt me-2"></i> Meeting Dashboard</a></li>
+            <li><a th:href="@{/meetings/history}" class="py-2 d-block"><i class="fa-solid fa-clock-rotate-left me-2"></i> Meeting History & Audit</a></li>
             <li><a th:href="@{/admin}" class="py-2 d-block"><i class="fa-solid fa-gear me-2"></i> Admin Dashboard</a></li>
             <li><a th:href="@{/admin/users}" class="py-2 d-block"><i class="fa-solid fa-users me-2"></i> Team Members (PICs)</a></li>
             <li><a th:href="@{/admin/statuses}" class="py-2 d-block"><i class="fa-solid fa-tags me-2"></i> Task Statuses</a></li>
@@ -57,6 +58,9 @@
           <ul class="list-unstyled navbar__list">
             <li th:classappend="${activeTab == 'dashboard'} ? 'active' : ''">
               <a th:href="@{/}"><i class="fa-solid fa-tachometer-alt"></i> Meeting Dashboard</a>
+            </li>
+            <li th:classappend="${activeTab == 'history'} ? 'active' : ''">
+              <a th:href="@{/meetings/history}"><i class="fa-solid fa-clock-rotate-left"></i> Meeting History & Audit</a>
             </li>
             <li th:classappend="${activeTab == 'admin-home' || activeTab == 'users' || activeTab == 'statuses'} ? 'active' : ''">
               <a th:href="@{/admin}"><i class="fa-solid fa-gear"></i> Admin Dashboard</a>

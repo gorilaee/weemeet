@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <title>WeeMeet — Executive Progress Report</title>
+  <link th:href="@{/vendor/bootstrap-5.3.9.min.css}" rel="stylesheet" media="all"/>
+  <style>
+    body { font-family: Inter, sans-serif; padding: 40px; color: #333; background: #fff; }
+    @media print {
+      .no-print { display: none !important; }
+      body { padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+      <div>
+        <h2 class="fw-bold text-dark mb-1">🚀 WeeMeet Executive Progress Report</h2>
+        <p class="text-muted mb-0 small">Generated at <span th:text="${#temporals.format(generatedAt, 'dd-MMM-yyyy HH:mm:ss')}">2026-12-25</span></p>
+      </div>
+      <div class="no-print">
+        <button onclick="window.print()" class="btn btn-primary btn-sm fw-semibold">
+          <i class="fa-solid fa-print me-1"></i> Print / Save PDF
+        </button>
+        <a th:href="@{/meetings/history}" class="btn btn-outline-secondary btn-sm fw-semibold ms-2">Back to History</a>
+      </div>
+    </div>
+
+    <!-- Summary Stats -->
+    <div class="row mb-4">
+      <div class="col-md-6">
+        <div class="card p-3 bg-light border-0">
+          <h6 class="text-uppercase text-muted fw-semibold fs-7 mb-1">Total Meeting Sessions</h6>
+          <h3 class="fw-bold text-dark mb-0" th:text="${#lists.size(pastSessions)}">0</h3>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card p-3 bg-light border-0">
+          <h6 class="text-uppercase text-muted fw-semibold fs-7 mb-1">Total Tracked Tasks</h6>
+          <h3 class="fw-bold text-dark mb-0" th:text="${#lists.size(tasks)}">0</h3>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tasks List Table -->
+    <h5 class="fw-bold text-dark mb-3">Task Progress Summary</h5>
+    <div class="table-responsive mb-5">
+      <table class="table table-bordered align-middle">
+        <thead class="table-dark">
+          <tr>
+            <th>#</th>
+            <th>Task Title</th>
+            <th>Assigned PIC</th>
+            <th>Status</th>
+            <th>Progress & Notes</th>
+            <th>Last Updated</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:if="${#lists.isEmpty(tasks)}">
+            <td colspan="6" class="text-center text-muted py-3">No tasks found.</td>
+          </tr>
+          <tr th:each="t, iterStat : ${tasks}">
+            <td th:text="${iterStat.count}">1</td>
+            <td class="fw-bold" th:text="${t.title}">Task Title</td>
+            <td th:text="${t.user != null ? t.user.name : 'Unassigned'}">PIC Name</td>
+            <td>
+              <span class="badge bg-secondary" th:text="${t.status}">TODO</span>
+            </td>
+            <td th:text="${t.notes != null ? t.notes : '-'}">-</td>
+            <td class="small" th:text="${t.updatedAt != null ? #temporals.format(t.updatedAt, 'dd-MMM-yyyy HH:mm') : '-'}">-</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Meeting History Table -->
+    <h5 class="fw-bold text-dark mb-3">Meeting History Archive</h5>
+    <div class="table-responsive">
+      <table class="table table-bordered align-middle">
+        <thead class="table-dark">
+          <tr>
+            <th>ID</th>
+            <th>Start Time</th>
+            <th>End Time</th>
+            <th>Duration</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:if="${#lists.isEmpty(pastSessions)}">
+            <td colspan="5" class="text-center text-muted py-3">No meeting sessions recorded.</td>
+          </tr>
+          <tr th:each="s : ${pastSessions}">
+            <td th:text="${'#' + s.id}">#1</td>
+            <td th:text="${s.startTime != null ? #temporals.format(s.startTime, 'dd-MMM-yyyy HH:mm:ss') : '-'}">-</td>
+            <td th:text="${s.endTime != null ? #temporals.format(s.endTime, 'dd-MMM-yyyy HH:mm:ss') : 'Ongoing'}">-</td>
+            <td th:text="${s.getFormattedDuration()}">-</td>
+            <td th:text="${s.status}">CLOSED</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>
