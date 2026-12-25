@@ -69,12 +69,15 @@
               </form>
             </div>
           </div>
-          <div th:if="${activeSession != null}">
+          <div th:if="${activeSession != null && isModerator}">
             <form th:action="@{/meetings/end}" method="post" class="needs-confirmation" data-action-type="end-meeting">
               <button type="submit" class="btn btn-danger fw-semibold px-4 py-2 shadow-sm">
                 <i class="fa-solid fa-stop me-2"></i> End Meeting
               </button>
             </form>
+          </div>
+          <div th:if="${activeSession != null && !isModerator}">
+            <!-- Non-moderators see timer and ACTIVE badge in header, no end button -->
           </div>
         </div>
       </div>
@@ -88,13 +91,16 @@
           <h4 class="m-card__title fs-5 fw-bold mb-1" style="color: var(--m-text);" th:text="${selectedUser.name}">Mas Joko</h4>
           <p class="text-muted mb-0 small" th:text="${'Role: ' + selectedUser.role}">Role: Team Member</p>
         </div>
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2" th:if="${activeSession != null && isModerator}">
           <button type="button" class="btn btn-primary btn-sm fw-semibold js-add-task-btn"
                   th:data-user-id="${selectedUser.id}"
                   th:data-user-name="${selectedUser.name}"
                   th:data-next-num="${nextTaskNumbers.get(selectedUser.id)}">
             <i class="fa-solid fa-plus me-1"></i> Add Task
           </button>
+          <a th:href="@{/}" class="btn btn-outline-secondary btn-sm fw-semibold">Clear Filter</a>
+        </div>
+        <div class="d-flex align-items-center gap-2" th:unless="${activeSession != null && isModerator}">
           <a th:href="@{/}" class="btn btn-outline-secondary btn-sm fw-semibold">Clear Filter</a>
         </div>
       </div>
@@ -143,10 +149,16 @@
             </h2>
           </header>
           <div class="kanban-col__list">
-            <article class="kanban-card" th:each="t : ${tasksByStatus.get(s.code)}" th:if="${tasksByStatus.get(s.code) != null}">
+            <article class="kanban-card js-view-task-card" style="cursor: pointer;"
+                     th:data-task-title="${t.title}"
+                     th:data-task-status="${t.statusName}"
+                     th:data-task-notes="${t.notes}"
+                     th:data-pic-name="${t.user.name + ' (' + t.user.role + ')'}"
+                     th:data-task-num="${t.taskNumber}"
+                     th:each="t : ${tasksByStatus.get(s.code)}" th:if="${tasksByStatus.get(s.code) != null}">
               <div class="kanban-card__labels d-flex justify-content-between align-items-center">
                 <span class="badge" th:classappend="${t.statusBadgeStyle}" th:text="${'#' + t.taskNumber + ' ' + t.statusName}">TODO</span>
-                <div class="dropdown">
+                <div class="dropdown" th:if="${activeSession != null && isModerator}">
                   <button class="btn btn-sm btn-light border p-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                     <i class="fa-solid fa-ellipsis-vertical"></i>
                   </button>
@@ -206,6 +218,7 @@
             </div>
             <div class="d-flex align-items-center gap-2">
               <button type="button" class="btn btn-sm btn-dark fw-semibold js-add-task-btn"
+                      th:if="${activeSession != null && isModerator}"
                       th:data-user-id="${entry.key.id}"
                       th:data-user-name="${entry.key.name}"
                       th:data-next-num="${nextTaskNumbers.get(entry.key.id)}"
@@ -228,10 +241,16 @@
                   </h2>
                 </header>
                 <div class="kanban-col__list">
-                  <article class="kanban-card" th:each="t : ${entry.value.get(s.code)}" th:if="${entry.value.get(s.code) != null}">
+                  <article class="kanban-card js-view-task-card" style="cursor: pointer;"
+                           th:data-task-title="${t.title}"
+                           th:data-task-status="${t.statusName}"
+                           th:data-task-notes="${t.notes}"
+                           th:data-pic-name="${t.user.name + ' (' + t.user.role + ')'}"
+                           th:data-task-num="${t.taskNumber}"
+                           th:each="t : ${entry.value.get(s.code)}" th:if="${entry.value.get(s.code) != null}">
                     <div class="kanban-card__labels d-flex justify-content-between align-items-center">
                       <span class="badge" th:classappend="${t.statusBadgeStyle}" th:text="${'#' + t.taskNumber + ' ' + t.statusName}">TODO</span>
-                      <div class="dropdown">
+                      <div class="dropdown" th:if="${activeSession != null && isModerator}">
                         <button class="btn btn-sm btn-light border p-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                           <i class="fa-solid fa-ellipsis-vertical"></i>
                         </button>
@@ -286,6 +305,8 @@
       /*<![CDATA[*/
       const activeStartTimeEpoch = /*[[${activeStartTimeEpoch}]]*/ null;
       const isActive = /*[[${activeSession != null}]]*/ false;
+      const initialTaskCount = /*[[${initialTaskCount}]]*/ 0;
+      const initialMaxUpdatedAtEpoch = /*[[${initialMaxUpdatedAtEpoch}]]*/ 0;
 
       if (isActive && activeStartTimeEpoch) {
         function updateTimer() {
@@ -305,7 +326,7 @@
         setInterval(updateTimer, 1000);
       }
 
-      // Always poll server status every 3 seconds to auto-sync start/stop across tabs without manual refresh
+      // Always poll server status every 3 seconds to auto-sync start/stop and task updates across tabs without manual refresh
       const statusUrl = /*[[@{/meetings/api/status}]]*/ '/meetings/api/status';
       setInterval(() => {
         const modalOpen = document.querySelector('.modal.show');
@@ -316,7 +337,12 @@
             .then(data => {
               const serverActive = data.active;
               const serverEpoch = data.startTimeEpoch || 0;
-              if (serverActive !== isActive || (serverActive && serverEpoch !== activeStartTimeEpoch)) {
+              const serverTaskCount = data.taskCount || 0;
+              const serverMaxEpoch = data.maxUpdatedAtEpoch || 0;
+              if (serverActive !== isActive ||
+                  (serverActive && serverEpoch !== activeStartTimeEpoch) ||
+                  serverTaskCount !== initialTaskCount ||
+                  serverMaxEpoch !== initialMaxUpdatedAtEpoch) {
                 window.location.reload();
               }
             })

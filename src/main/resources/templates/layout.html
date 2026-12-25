@@ -292,6 +292,39 @@
     </div>
   </div>
 
+  <!-- Global View Task Modal (Read-Only) -->
+  <div class="modal fade" id="viewTaskModal" tabindex="-1" aria-labelledby="viewTaskModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content shadow-lg" style="background: var(--m-surface); color: var(--m-text); border: 1px solid var(--m-border);">
+        <div class="modal-header py-3" style="border-bottom: 1px solid var(--m-border);">
+          <h5 class="modal-title fw-bold fs-6" style="color: var(--m-text);" id="viewTaskModalLabel"><i class="fa-solid fa-eye me-2"></i> Task Details (View Only)</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="mb-3">
+            <label class="form-label fw-semibold small text-muted">Assigned PIC</label>
+            <input type="text" id="viewPicName" class="form-control fw-semibold" style="background: var(--m-surface-2); color: var(--m-text); border-color: var(--m-border);" readonly />
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold small text-muted">Task Number & Status</label>
+            <input type="text" id="viewTaskStatusNum" class="form-control fw-semibold" style="background: var(--m-surface-2); color: var(--m-text); border-color: var(--m-border);" readonly />
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold small text-muted">Task Description / Title</label>
+            <textarea id="viewTaskTitle" rows="2" class="form-control" style="background: var(--m-surface-2); color: var(--m-text); border-color: var(--m-border);" readonly></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold small text-muted">Meeting & Progress Notes</label>
+            <textarea id="viewTaskNotes" rows="3" class="form-control" style="background: var(--m-surface-2); color: var(--m-text); border-color: var(--m-border);" readonly></textarea>
+          </div>
+        </div>
+        <div class="modal-footer py-2" style="border-top: 1px solid var(--m-border); background: var(--m-surface-2);">
+          <button type="button" class="btn btn-sm btn-secondary px-3" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script th:src="@{/js/vanilla-utils.js}"></script>
   <script th:src="@{/vendor/bootstrap-5.3.9.bundle.min.js}"></script>
   <script th:src="@{/js/main-vanilla.js}"></script>
@@ -425,6 +458,27 @@
           if (addModalEl) {
             const addModal = new bootstrap.Modal(addModalEl);
             addModal.show();
+          }
+        }
+
+        // View task card handler (read-only view modal)
+        const viewCard = e.target.closest('.js-view-task-card');
+        if (viewCard && !e.target.closest('button') && !e.target.closest('a') && !e.target.closest('form')) {
+          e.preventDefault();
+          const title = viewCard.getAttribute('data-task-title');
+          const status = viewCard.getAttribute('data-task-status');
+          const notes = viewCard.getAttribute('data-task-notes') || 'No notes available.';
+          const pic = viewCard.getAttribute('data-pic-name');
+          const num = viewCard.getAttribute('data-task-num');
+
+          document.getElementById('viewPicName').value = pic;
+          document.getElementById('viewTaskStatusNum').value = `#${num} - ${status}`;
+          document.getElementById('viewTaskTitle').value = title;
+          document.getElementById('viewTaskNotes').value = notes;
+
+          const viewModalEl = document.getElementById('viewTaskModal');
+          if (viewModalEl) {
+            new bootstrap.Modal(viewModalEl).show();
           }
         }
       });

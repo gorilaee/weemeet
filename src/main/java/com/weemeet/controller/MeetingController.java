@@ -31,6 +31,9 @@ public class MeetingController {
     @Autowired
     private com.weemeet.service.EmailService emailService;
 
+    @Autowired
+    private com.weemeet.repository.TaskRepository taskRepository;
+
     @PostMapping("/meetings/request-start")
     public String requestMeetingStart(RedirectAttributes redirectAttributes) {
         boolean hasPending = moderatorRequestRepository.findAll().stream()
@@ -75,21 +78,23 @@ public class MeetingController {
     }
 
     @PostMapping("/meetings/start-with-token")
-    public String startMeetingWithToken(@RequestParam String token, RedirectAttributes redirectAttributes) {
+    public String startMeetingWithToken(@RequestParam String token, javax.servlet.http.HttpSession session, RedirectAttributes redirectAttributes) {
         Optional<ModeratorRequest> reqOpt = moderatorRequestRepository.findByToken(token);
         if (reqOpt.isPresent() && reqOpt.get().getStatus() == ModeratorRequest.RequestStatus.APPROVED) {
             ModeratorRequest req = reqOpt.get();
             Optional<MeetingSession> active = meetingSessionRepository.findByStatus(MeetingSession.SessionStatus.ACTIVE);
             if (!active.isPresent()) {
-                MeetingSession session = new MeetingSession();
-                session.setStartTime(LocalDateTime.now());
-                session.setStatus(MeetingSession.SessionStatus.ACTIVE);
-                session.setModerator(null);
+                MeetingSession mSession = new MeetingSession();
+                mSession.setStartTime(LocalDateTime.now());
+                mSession.setStatus(MeetingSession.SessionStatus.ACTIVE);
+                mSession.setModerator(null);
 
-                meetingSessionRepository.save(session);
+                meetingSessionRepository.save(mSession);
 
                 req.setStatus(ModeratorRequest.RequestStatus.USED);
                 moderatorRequestRepository.save(req);
+
+                session.setAttribute("isModerator", true);
 
                 redirectAttributes.addFlashAttribute("successMessage", "Meeting successfully started via meeting token!");
             } else {
@@ -115,14 +120,15 @@ public class MeetingController {
     }
 
     @PostMapping("/meetings/end")
-    public String endMeeting() {
+    public String endMeeting(javax.servlet.http.HttpSession session) {
         Optional<MeetingSession> active = meetingSessionRepository.findByStatus(MeetingSession.SessionStatus.ACTIVE);
         if (active.isPresent()) {
-            MeetingSession session = active.get();
-            session.setEndTime(LocalDateTime.now());
-            session.setStatus(MeetingSession.SessionStatus.CLOSED);
-            meetingSessionRepository.save(session);
+            MeetingSession mSession = active.get();
+            mSession.setEndTime(LocalDateTime.now());
+            mSession.setStatus(MeetingSession.SessionStatus.CLOSED);
+            meetingSessionRepository.save(mSession);
         }
+        session.removeAttribute("isModerator");
         return "redirect:/";
     }
 
@@ -140,6 +146,18 @@ public class MeetingController {
             res.put("active", false);
             res.put("startTimeEpoch", 0L);
         }
+        java.util.List<com.weemeet.model.Task> allTasks = taskRepository.findAll();
+        long maxUpdatedAtEpoch = 0L;
+        for (com.weemeet.model.Task t : allTasks) {
+            if (t.getUpdatedAt() != null) {
+                long epoch = t.getUpdatedAt().atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
+                if (epoch > maxUpdatedAtEpoch) {
+                    maxUpdatedAtEpoch = epoch;
+                }
+            }
+        }
+        res.put("taskCount", allTasks.size());
+        res.put("maxUpdatedAtEpoch", maxUpdatedAtEpoch);
         return res;
     }
 }

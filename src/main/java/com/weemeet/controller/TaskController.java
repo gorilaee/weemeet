@@ -71,6 +71,7 @@ public class TaskController {
     @GetMapping
     public String index(@RequestParam(required = false) Long picId,
                         @RequestParam(required = false) String status,
+                        javax.servlet.http.HttpSession session,
                         Model model) {
         List<User> users = userRepository.findAll();
         List<Task> tasks;
@@ -123,6 +124,22 @@ public class TaskController {
             model.addAttribute("activeStartTimeEpoch", activeSession.get().getStartTime().atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli());
         }
 
+        Boolean isModerator = (Boolean) session.getAttribute("isModerator");
+        model.addAttribute("isModerator", isModerator != null && isModerator);
+
+        List<Task> allTasksForSync = taskRepository.findAll();
+        long maxUpdatedAtEpoch = 0L;
+        for (Task t : allTasksForSync) {
+            if (t.getUpdatedAt() != null) {
+                long epoch = t.getUpdatedAt().atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
+                if (epoch > maxUpdatedAtEpoch) {
+                    maxUpdatedAtEpoch = epoch;
+                }
+            }
+        }
+        model.addAttribute("initialTaskCount", allTasksForSync.size());
+        model.addAttribute("initialMaxUpdatedAtEpoch", maxUpdatedAtEpoch);
+
         boolean hasPendingRequest = moderatorRequestRepository.findAll().stream()
                 .anyMatch(r -> r.getStatus() == ModeratorRequest.RequestStatus.PENDING);
         model.addAttribute("hasPendingRequest", hasPendingRequest);
@@ -168,7 +185,13 @@ public class TaskController {
     }
 
     @PostMapping("/tasks/save")
-    public String saveTask(@ModelAttribute Task task, @RequestParam Long userId) {
+    public String saveTask(@ModelAttribute Task task, @RequestParam Long userId, javax.servlet.http.HttpSession session, org.springframework.web.servlet.mvc.support.RedirectAttributes redirectAttributes) {
+        Boolean isModerator = (Boolean) session.getAttribute("isModerator");
+        boolean isActive = meetingSessionRepository.findByStatus(MeetingSession.SessionStatus.ACTIVE).isPresent();
+        if (!isActive || isModerator == null || !isModerator) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Access denied. Only the active meeting moderator can add, edit, or delete tasks.");
+            return "redirect:/?picId=" + userId;
+        }
         User user = userRepository.findById(userId).orElseThrow(() -> new IllegalArgumentException("Invalid user ID"));
         task.setUser(user);
         taskRepository.save(task);
@@ -185,7 +208,19 @@ public class TaskController {
     public String updateTaskStatus(@RequestParam Long taskId,
                                    @RequestParam String status,
                                    @RequestParam(required = false) String notes,
-                                   @RequestParam(required = false) Long redirectPicId) {
+                                   @RequestParam(required = false) Long redirectPicId,
+                                   javax.servlet.http.HttpSession session,
+                                   org.springframework.web.servlet.mvc.support.RedirectAttributes redirectAttributes) {
+        Boolean isModerator = (Boolean) session.getAttribute("isModerator");
+        boolean isActive = meetingSessionRepository.findByStatus(MeetingSession.SessionStatus.ACTIVE).isPresent();
+        if (!isActive || isModerator == null || !isModerator) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Access denied. Only the active meeting moderator can add, edit, or delete tasks.");
+            String redirect = "/";
+            if (redirectPicId != null) {
+                redirect += "?picId=" + redirectPicId;
+            }
+            return "redirect:" + redirect;
+        }
         Task task = taskRepository.findById(taskId).orElseThrow(() -> new IllegalArgumentException("Invalid task ID"));
         task.setStatus(status);
         if (notes != null) {
@@ -204,7 +239,19 @@ public class TaskController {
                              @RequestParam String title,
                              @RequestParam String status,
                              @RequestParam(required = false) String notes,
-                             @RequestParam(required = false) Long redirectPicId) {
+                             @RequestParam(required = false) Long redirectPicId,
+                             javax.servlet.http.HttpSession session,
+                             org.springframework.web.servlet.mvc.support.RedirectAttributes redirectAttributes) {
+        Boolean isModerator = (Boolean) session.getAttribute("isModerator");
+        boolean isActive = meetingSessionRepository.findByStatus(MeetingSession.SessionStatus.ACTIVE).isPresent();
+        if (!isActive || isModerator == null || !isModerator) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Access denied. Only the active meeting moderator can add, edit, or delete tasks.");
+            String redirect = "/";
+            if (redirectPicId != null) {
+                redirect += "?picId=" + redirectPicId;
+            }
+            return "redirect:" + redirect;
+        }
         Task task = taskRepository.findById(taskId).orElseThrow(() -> new IllegalArgumentException("Invalid task ID"));
         task.setTitle(title);
         task.setStatus(status);
@@ -218,7 +265,17 @@ public class TaskController {
     }
 
     @PostMapping("/tasks/{id}/delete")
-    public String deleteTask(@PathVariable Long id, @RequestParam(required = false) Long redirectPicId) {
+    public String deleteTask(@PathVariable Long id, @RequestParam(required = false) Long redirectPicId, javax.servlet.http.HttpSession session, org.springframework.web.servlet.mvc.support.RedirectAttributes redirectAttributes) {
+        Boolean isModerator = (Boolean) session.getAttribute("isModerator");
+        boolean isActive = meetingSessionRepository.findByStatus(MeetingSession.SessionStatus.ACTIVE).isPresent();
+        if (!isActive || isModerator == null || !isModerator) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Access denied. Only the active meeting moderator can add, edit, or delete tasks.");
+            String redirect = "/";
+            if (redirectPicId != null) {
+                redirect += "?picId=" + redirectPicId;
+            }
+            return "redirect:" + redirect;
+        }
         taskRepository.deleteById(id);
         String redirect = "/";
         if (redirectPicId != null) {
