@@ -1,12 +1,12 @@
 # WeeMeet — Real-Time Team Progress & Meeting Noteker
 
-WeeMeet is a production-grade, offline-ready web application built to track team progress reports and meeting notes in real-time. Designed to replace manual text-file meeting notes, it provides structured task tracking, PIC/member management, parameter-driven task statuses, secure moderator approval workflows via email, and real-time meeting session controls.
+WeeMeet is a production-grade, offline-ready web application built to track team progress reports and meeting notes in real-time. It provides structured task tracking, PIC/member management, parameter-driven task statuses, secure moderator approval workflows via email, live session controls, and comprehensive audit trail reporting.
 
 ## Tech Stack & Architecture
 - **Backend**: Spring Boot 2.7.18 (Java 8 / OpenJDK 8)
 - **Database**: PostgreSQL (`localhost:5432/weemeet_db`)
 - **ORM / JPA**: Spring Data Hibernate (`spring.jpa.hibernate.ddl-auto=none` — strict manual schema migration via SQL scripts)
-- **Database Migrations**: 100% Manual Versioned SQL Scripts (`V1` through `V6`)
+- **Database Migrations**: 100% Manual Versioned SQL Scripts (`V1` through `V7`)
 - **Mail Service**: Database-driven SMTP mail configuration instantiated at runtime via `JavaMailSenderImpl`
 - **Frontend & Themes**: Thymeleaf, Bootstrap 5.3.9, FontAwesome 7, CoolAdmin Theme Assets (100% offline-ready, supporting light/dark modes)
 - **Build Tool**: Apache Maven (Packaging layout: `WAR`)
@@ -31,6 +31,11 @@ WeeMeet is a production-grade, offline-ready web application built to track team
 - **Database-Driven SMTP Configuration**: Dynamic runtime SMTP server configuration stored in the database.
 - **Secure Email Approval Workflow**: Unique UUID token generation (`ModeratorRequest`), single-use token validation (`APPROVED` → `USED`), and cancellation support (`/meetings/cancel-request`).
 - **Real-Time Meeting Controls & Task Editing**: Active moderator capabilities to update task statuses and notes during live meeting sessions with multi-tab synchronization (`/meetings/api/status`).
+
+### Milestone 4: Audit Trail, Meeting History & Report Exports
+- **Meeting Session History Archive (`/meetings/history`)**: Past meeting session archives with human-readable duration formatting (`X hour Y minute Z second`).
+- **Detailed Meeting Session Views (`/meetings/history/{id}`)**: Structured audit logs tracking task additions, edits, status movements, and deletions with explicit PIC name and task number.
+- **Executive Progress Reports & CSV Exports (`/meetings/export/report` & `/meetings/export/csv`)**: Task progress summaries sorted by PIC Name and Task Number, with timestamped filenames (`WeeMeet - Executive Progress Report - yyyymmddhhmmss`) and portrait/landscape print styling.
 
 ---
 
@@ -75,6 +80,7 @@ psql -h localhost -U postgres -d weemeet_db -f src/main/resources/db/migration/V
 psql -h localhost -U postgres -d weemeet_db -f src/main/resources/db/migration/V4__fix_badge_styles.sql
 psql -h localhost -U postgres -d weemeet_db -f src/main/resources/db/migration/V5__mail_config.sql
 psql -h localhost -U postgres -d weemeet_db -f src/main/resources/db/migration/V6__alter_moderator_requests_user_null.sql
+psql -h localhost -U postgres -d weemeet_db -f src/main/resources/db/migration/V7__audit_trail_and_history.sql
 ```
 
 ---
