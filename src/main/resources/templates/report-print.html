@@ -2,25 +2,39 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8"/>
-  <title>WeeMeet — Executive Progress Report</title>
+  <title th:text="${reportFilename != null ? reportFilename : 'weemeet-report'}">WeeMeet — Executive Progress Report</title>
   <link th:href="@{/vendor/bootstrap-5.3.9.min.css}" rel="stylesheet" media="all"/>
+  <link th:href="@{/vendor/fontawesome-7.3.1/css/all.min.css}" rel="stylesheet" media="all"/>
   <style>
-    body { font-family: Inter, sans-serif; padding: 40px; color: #333; background: #fff; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; padding: 40px; color: #212529; background: #fff; }
+    .report-header { border-bottom: 2px solid #dee2e6; padding-bottom: 20px; margin-bottom: 30px; }
+    .card-stat { background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 8px; padding: 20px; }
+    table th { background-color: #212529 !important; color: #fff !important; font-weight: 600; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.5px; }
     @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      @page { size: landscape; margin: 12mm; }
       .no-print { display: none !important; }
-      body { padding: 0; }
+      body { padding: 0; background: #fff !important; color: #000 !important; }
+      .card-stat { border: 1px solid #ced4da !important; background: #f8f9fa !important; }
+      .container { max-width: 100% !important; width: 100% !important; padding: 0 !important; margin: 0 !important; }
+      table { width: 100% !important; border-collapse: collapse !important; font-size: 11pt !important; table-layout: fixed !important; }
+      table th { background-color: #212529 !important; color: #fff !important; }
+      table th, table td { border: 1px solid #dee2e6 !important; padding: 8px 10px !important; word-wrap: break-word !important; }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+    <div class="report-header d-flex justify-content-between align-items-center">
       <div>
         <h2 class="fw-bold text-dark mb-1">🚀 WeeMeet Executive Progress Report</h2>
-        <p class="text-muted mb-0 small">Generated at <span th:text="${#temporals.format(generatedAt, 'dd-MMM-yyyy HH:mm:ss')}">2026-12-25</span></p>
+        <p class="text-muted mb-0 small">Filename: <span class="fw-semibold text-dark" th:text="${reportFilename}">weemeet-report</span> | Generated at <span th:text="${#temporals.format(generatedAt, 'dd-MMM-yyyy HH:mm:ss')}">2026-12-25</span></p>
       </div>
       <div class="no-print">
-        <button onclick="window.print()" class="btn btn-primary btn-sm fw-semibold">
+        <button onclick="window.print()" class="btn btn-primary btn-sm fw-semibold shadow-sm">
           <i class="fa-solid fa-print me-1"></i> Print / Save PDF
         </button>
         <a th:href="@{/meetings/history}" class="btn btn-outline-secondary btn-sm fw-semibold ms-2">Back to History</a>
@@ -29,16 +43,16 @@
 
     <!-- Summary Stats -->
     <div class="row mb-4">
-      <div class="col-md-6">
-        <div class="card p-3 bg-light border-0">
-          <h6 class="text-uppercase text-muted fw-semibold fs-7 mb-1">Total Meeting Sessions</h6>
-          <h3 class="fw-bold text-dark mb-0" th:text="${#lists.size(pastSessions)}">0</h3>
+      <div class="col-md-6 mb-3 mb-md-0">
+        <div class="card-stat">
+          <h6 class="text-uppercase text-muted fw-semibold fs-7 mb-1">Total Tracked Tasks</h6>
+          <h3 class="fw-bold text-dark mb-0" th:text="${#lists.size(tasks)}">0</h3>
         </div>
       </div>
       <div class="col-md-6">
-        <div class="card p-3 bg-light border-0">
-          <h6 class="text-uppercase text-muted fw-semibold fs-7 mb-1">Total Tracked Tasks</h6>
-          <h3 class="fw-bold text-dark mb-0" th:text="${#lists.size(tasks)}">0</h3>
+        <div class="card-stat">
+          <h6 class="text-uppercase text-muted fw-semibold fs-7 mb-1">Report Status</h6>
+          <h3 class="fw-bold text-success mb-0">Active / Completed</h3>
         </div>
       </div>
     </div>
@@ -47,57 +61,29 @@
     <h5 class="fw-bold text-dark mb-3">Task Progress Summary</h5>
     <div class="table-responsive mb-5">
       <table class="table table-bordered align-middle">
-        <thead class="table-dark">
+        <thead>
           <tr>
-            <th>#</th>
-            <th>Task Title</th>
-            <th>Assigned PIC</th>
-            <th>Status</th>
-            <th>Progress & Notes</th>
-            <th>Last Updated</th>
+            <th style="width: 18%;">PIC Name</th>
+            <th style="width: 10%;" class="text-center">Task #</th>
+            <th style="width: 25%;">Task Title</th>
+            <th style="width: 25%;">Progress Note</th>
+            <th style="width: 10%;">Task Status</th>
+            <th style="width: 12%;">Last Update</th>
           </tr>
         </thead>
         <tbody>
           <tr th:if="${#lists.isEmpty(tasks)}">
             <td colspan="6" class="text-center text-muted py-3">No tasks found.</td>
           </tr>
-          <tr th:each="t, iterStat : ${tasks}">
-            <td th:text="${iterStat.count}">1</td>
-            <td class="fw-bold" th:text="${t.title}">Task Title</td>
-            <td th:text="${t.user != null ? t.user.name : 'Unassigned'}">PIC Name</td>
+          <tr th:each="t : ${tasks}">
+            <td class="fw-bold" th:text="${t.user != null ? t.user.name : 'Unassigned'}">PIC Name</td>
+            <td class="text-center font-monospace fw-bold" th:text="${t.taskNumber}">1</td>
+            <td th:text="${t.title}">Task Title</td>
+            <td th:text="${t.notes != null ? t.notes : '-'}">-</td>
             <td>
               <span class="badge bg-secondary" th:text="${t.status}">TODO</span>
             </td>
-            <td th:text="${t.notes != null ? t.notes : '-'}">-</td>
-            <td class="small" th:text="${t.updatedAt != null ? #temporals.format(t.updatedAt, 'dd-MMM-yyyy HH:mm') : '-'}">-</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <!-- Meeting History Table -->
-    <h5 class="fw-bold text-dark mb-3">Meeting History Archive</h5>
-    <div class="table-responsive">
-      <table class="table table-bordered align-middle">
-        <thead class="table-dark">
-          <tr>
-            <th>ID</th>
-            <th>Start Time</th>
-            <th>End Time</th>
-            <th>Duration</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr th:if="${#lists.isEmpty(pastSessions)}">
-            <td colspan="5" class="text-center text-muted py-3">No meeting sessions recorded.</td>
-          </tr>
-          <tr th:each="s : ${pastSessions}">
-            <td th:text="${'#' + s.id}">#1</td>
-            <td th:text="${s.startTime != null ? #temporals.format(s.startTime, 'dd-MMM-yyyy HH:mm:ss') : '-'}">-</td>
-            <td th:text="${s.endTime != null ? #temporals.format(s.endTime, 'dd-MMM-yyyy HH:mm:ss') : 'Ongoing'}">-</td>
-            <td th:text="${s.getFormattedDuration()}">-</td>
-            <td th:text="${s.status}">CLOSED</td>
+            <td class="small text-muted" th:text="${t.updatedAt != null ? #temporals.format(t.updatedAt, 'dd-MMM-yyyy HH:mm') : '-'}">-</td>
           </tr>
         </tbody>
       </table>

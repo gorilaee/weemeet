@@ -9,7 +9,7 @@
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3 mb-4">
       <div>
         <h4 class="fw-bold text-dark mb-1">Meeting Sessions & Audit Log Archive</h4>
-        <p class="text-muted mb-0 small">Review past meeting sessions, durations, and system audit trails. Click any session for details.</p>
+        <p class="text-muted mb-0 small">Review past meeting sessions, durations, and system audit trails.</p>
       </div>
       <div class="d-flex align-items-center gap-2">
         <a th:href="@{/meetings/export/report}" target="_blank" class="btn btn-outline-primary btn-sm fw-semibold shadow-sm">
@@ -26,7 +26,7 @@
 
     <!-- Past Meeting Sessions Table -->
     <div class="m-card mb-4 p-4">
-      <h5 class="fw-bold fs-6 mb-3" style="color: var(--m-text);"><i class="fa-solid fa-calendar-days text-primary me-2"></i> Past Meeting Sessions (Click row for details)</h5>
+      <h5 class="fw-bold fs-6 mb-3" style="color: var(--m-text);"><i class="fa-solid fa-calendar-days text-primary me-2"></i> Past Meeting Sessions</h5>
       <div class="table-responsive">
         <table class="table table-hover align-middle mb-0" style="color: var(--m-text);">
           <thead>
@@ -36,13 +36,14 @@
               <th>End Time</th>
               <th>Duration</th>
               <th>Status</th>
+              <th class="text-end">Actions</th>
             </tr>
           </thead>
           <tbody>
             <tr th:if="${#lists.isEmpty(pastSessions)}">
-              <td colspan="5" class="text-center text-muted py-4">No recorded meeting sessions found.</td>
+              <td colspan="6" class="text-center text-muted py-4">No recorded meeting sessions found.</td>
             </tr>
-            <tr th:each="s : ${pastSessions}" th:onclick="'window.location.href=\'' + @{/meetings/history/{id}(id=${s.id})} + '\''" style="cursor: pointer;" title="Click to view session details">
+            <tr th:each="s : ${pastSessions}">
               <td class="fw-bold" th:text="${'#' + s.id}">#1</td>
               <td th:text="${s.startTime != null ? #temporals.format(s.startTime, 'dd-MMM-yyyy HH:mm:ss') : '-'}">-</td>
               <td th:text="${s.endTime != null ? #temporals.format(s.endTime, 'dd-MMM-yyyy HH:mm:ss') : 'Ongoing'}">-</td>
@@ -50,6 +51,11 @@
               <td>
                 <span th:if="${s.status.name() == 'ACTIVE'}" class="badge bg-success">ACTIVE</span>
                 <span th:unless="${s.status.name() == 'ACTIVE'}" class="badge bg-secondary">CLOSED</span>
+              </td>
+              <td class="text-end">
+                <a th:href="@{/meetings/history/{id}(id=${s.id})}" class="btn btn-sm btn-outline-primary fw-semibold" title="View Session Details">
+                  <i class="fa-solid fa-eye me-1"></i> View
+                </a>
               </td>
             </tr>
           </tbody>

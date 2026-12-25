@@ -21,4 +21,62 @@ public class MeetingAuditLog {
 
     @Column(nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
+
+    public String getPicName() {
+        if (details != null && details.contains("PIC: ")) {
+            try {
+                String[] parts = details.split(" \\| ");
+                if (parts.length > 0 && parts[0].startsWith("PIC: ")) {
+                    return parts[0].substring(5).trim();
+                }
+            } catch (Exception e) {
+                // fallback
+            }
+        }
+        return "-";
+    }
+
+    public String getTaskNumber() {
+        if (details != null && details.contains("Task #")) {
+            try {
+                String[] parts = details.split(" \\| ");
+                for (String p : parts) {
+                    if (p.trim().startsWith("Task #")) {
+                        return p.trim().substring(6).trim();
+                    }
+                }
+            } catch (Exception e) {
+                // fallback
+            }
+        }
+        return "-";
+    }
+
+    public String getTaskTitle() {
+        if (details != null) {
+            try {
+                String[] parts = details.split(" \\| ");
+                if (parts.length >= 3) {
+                    return parts[2].trim();
+                }
+            } catch (Exception e) {
+                // fallback
+            }
+        }
+        return details;
+    }
+
+    public String getDetailedChanges() {
+        if (details != null) {
+            try {
+                String[] parts = details.split(" \\| ");
+                if (parts.length >= 4) {
+                    return parts[3].trim();
+                }
+            } catch (Exception e) {
+                // fallback
+            }
+        }
+        return details;
+    }
 }

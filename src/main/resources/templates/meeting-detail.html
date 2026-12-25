@@ -1,7 +1,19 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" th:include="layout :: html(pageTitle='WeeMeet — Meeting Details #' + ${meetingSession.id}, headerTitle='Meeting Session Details', activeTab='history', content=~{::section})">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:include="layout :: html(pageTitle=${reportFilename}, headerTitle='Meeting Session Details', activeTab='history', content=~{::section})">
 <head>
-  <title>Meeting Session Details</title>
+  <title th:text="${reportFilename}">Meeting Session Details</title>
+  <style>
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .menu-sidebar, .header-mobile, .header-desktop, .no-print, .btn { display: none !important; }
+      .page-container { padding-left: 0 !important; margin: 0 !important; width: 100% !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .m-card { border: 1px solid #ccc !important; box-shadow: none !important; margin-bottom: 20px !important; background: #fff !important; }
+    }
+  </style>
 </head>
 <body>
   <section>
@@ -11,7 +23,7 @@
         <h4 class="fw-bold text-dark mb-1">
           Meeting Session <span th:text="${'#' + meetingSession.id}">#1</span>
         </h4>
-        <p class="text-muted mb-0 small">Detailed view of meeting timeline, duration, and audit logs.</p>
+        <p class="text-muted mb-0 small">Detailed view of meeting timeline, duration, and task activities.</p>
       </div>
       <div class="d-flex align-items-center gap-2">
         <button onclick="window.print()" class="btn btn-outline-primary btn-sm fw-semibold shadow-sm">
@@ -47,9 +59,40 @@
       </div>
     </div>
 
-    <!-- Session Audit Logs -->
+    <!-- Task Modifications During Meeting -->
+    <div class="m-card mb-4 p-4">
+      <h5 class="fw-bold fs-6 mb-3" style="color: var(--m-text);"><i class="fa-solid fa-list-check text-success me-2"></i> Task Modifications & Status Changes During Meeting</h5>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" style="color: var(--m-text);">
+          <thead>
+            <tr style="border-bottom: 2px solid var(--m-border);">
+              <th>Timestamp</th>
+              <th>Action</th>
+              <th>Details (PIC, Task #, Title & Changes)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:if="${#lists.isEmpty(taskAuditLogs)}">
+              <td colspan="3" class="text-center text-muted py-4">No task modifications (add, edit, delete, status move) recorded during this meeting session.</td>
+            </tr>
+            <tr th:each="log : ${taskAuditLogs}">
+              <td class="small text-muted" th:text="${log.createdAt != null ? #temporals.format(log.createdAt, 'dd-MMM-yyyy HH:mm:ss') : '-'}">-</td>
+              <td>
+                <span class="badge bg-primary font-monospace" th:if="${log.action == 'TASK_CREATED'}">CREATED</span>
+                <span class="badge bg-warning text-dark font-monospace" th:if="${log.action == 'TASK_STATUS_UPDATED'}">STATUS MOVED</span>
+                <span class="badge bg-info text-dark font-monospace" th:if="${log.action == 'TASK_UPDATED'}">EDITED</span>
+                <span class="badge bg-danger font-monospace" th:if="${log.action == 'TASK_DELETED'}">DELETED</span>
+              </td>
+              <td class="fw-semibold" th:text="${log.details}">Details...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- General Audit Trail Logs -->
     <div class="m-card p-4">
-      <h5 class="fw-bold fs-6 mb-3" style="color: var(--m-text);"><i class="fa-solid fa-shield-halved text-info me-2"></i> Audit Logs During This Session</h5>
+      <h5 class="fw-bold fs-6 mb-3" style="color: var(--m-text);"><i class="fa-solid fa-shield-halved text-info me-2"></i> All Audit Logs During This Session</h5>
       <div class="table-responsive">
         <table class="table table-hover align-middle mb-0" style="color: var(--m-text);">
           <thead>

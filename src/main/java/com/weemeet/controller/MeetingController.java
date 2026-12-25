@@ -188,8 +188,17 @@ public class MeetingController {
                 .sorted(Comparator.comparing(MeetingAuditLog::getId).reversed())
                 .collect(Collectors.toList());
 
+        List<MeetingAuditLog> taskAuditLogs = auditLogs.stream()
+                .filter(log -> log.getAction() != null && log.getAction().startsWith("TASK_"))
+                .collect(Collectors.toList());
+
+        LocalDateTime now = LocalDateTime.now();
+        String reportFilename = "WeeMeet - Meeting Details #" + meetingSession.getId() + " - " + now.format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
+
         model.addAttribute("meetingSession", meetingSession);
         model.addAttribute("auditLogs", auditLogs);
+        model.addAttribute("taskAuditLogs", taskAuditLogs);
+        model.addAttribute("reportFilename", reportFilename);
         model.addAttribute("activeTab", "history");
         return "meeting-detail";
     }
@@ -197,17 +206,23 @@ public class MeetingController {
     @GetMapping("/meetings/export/report")
     public String exportReport(Model model) {
         List<MeetingSession> pastSessions = meetingSessionRepository.findAll();
-        List<Task> tasks = taskRepository.findAll();
+        List<Task> tasks = taskRepository.findAll().stream()
+                .sorted(Comparator.comparing((Task t) -> t.getUser() != null ? t.getUser().getName() : "")
+                        .thenComparing(Task::getTaskNumber))
+                .collect(Collectors.toList());
         model.addAttribute("pastSessions", pastSessions);
         model.addAttribute("tasks", tasks);
-        model.addAttribute("generatedAt", LocalDateTime.now());
+        LocalDateTime now = LocalDateTime.now();
+        model.addAttribute("generatedAt", now);
+        model.addAttribute("reportFilename", "WeeMeet - Executive Progress Report - " + now.format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
         return "report-print";
     }
 
     @GetMapping("/meetings/export/csv")
     public void exportCsv(HttpServletResponse response) throws IOException {
         response.setContentType("text/csv");
-        response.setHeader("Content-Disposition", "attachment; filename=\"weemeet-report-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")) + ".csv\"");
+        String csvFilename = "WeeMeet - Executive Progress Report - " + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")) + ".csv";
+        response.setHeader("Content-Disposition", "attachment; filename=\"" + csvFilename + "\"");
 
         StringBuilder sb = new StringBuilder();
         sb.append("ID,Task Title,PIC Name,Status,Notes,Updated At\n");

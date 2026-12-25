@@ -1,10 +1,12 @@
 package com.weemeet.controller;
 
 import com.weemeet.model.MeetingSession;
+import com.weemeet.model.MeetingAuditLog;
 import com.weemeet.model.Task;
 import com.weemeet.model.TaskStatus;
 import com.weemeet.model.User;
 import com.weemeet.repository.MeetingSessionRepository;
+import com.weemeet.repository.MeetingAuditLogRepository;
 import com.weemeet.repository.TaskRepository;
 import com.weemeet.repository.TaskStatusRepository;
 import com.weemeet.repository.UserRepository;
@@ -36,6 +38,9 @@ public class TaskController {
 
     @Autowired
     private MeetingSessionRepository meetingSessionRepository;
+
+    @Autowired
+    private MeetingAuditLogRepository meetingAuditLogRepository;
 
     @Autowired
     private ModeratorRequestRepository moderatorRequestRepository;
@@ -102,7 +107,7 @@ public class TaskController {
         Map<String, List<Task>> tasksByStatus = tasks.stream()
                 .collect(Collectors.groupingBy(t -> t.getStatus() != null ? t.getStatus() : "TODO"));
 
-        java.util.Map<User, java.util.Map<String, List<Task>>> tasksByUserAndStatus = new java.util.LinkedHashMap<>();
+        Map<User, Map<String, List<Task>>> tasksByUserAndStatus = new java.util.LinkedHashMap<>();
         for (User u : users) {
             List<Task> uTasks = taskRepository.findByUserOrderByTaskNumberAsc(u);
             enrichTasks(uTasks);
@@ -195,6 +200,12 @@ public class TaskController {
         User user = userRepository.findById(userId).orElseThrow(() -> new IllegalArgumentException("Invalid user ID"));
         task.setUser(user);
         taskRepository.save(task);
+
+        MeetingAuditLog log = new MeetingAuditLog();
+        log.setAction("TASK_CREATED");
+        log.setDetails("PIC " + user.getName() + " — Task #" + task.getTaskNumber() + ": " + task.getTitle() + " — Added with status " + task.getStatus());
+        meetingAuditLogRepository.save(log);
+
         return "redirect:/?picId=" + userId;
     }
 
@@ -227,6 +238,12 @@ public class TaskController {
             task.setNotes(notes);
         }
         taskRepository.save(task);
+
+        MeetingAuditLog log = new MeetingAuditLog();
+        log.setAction("TASK_STATUS_UPDATED");
+        log.setDetails("PIC " + (task.getUser() != null ? task.getUser().getName() : "Unknown") + " — Task #" + task.getTaskNumber() + ": " + task.getTitle() + " — Status moved to " + status + (notes != null && !notes.isEmpty() ? " (Notes: " + notes + ")" : ""));
+        meetingAuditLogRepository.save(log);
+
         String redirect = "/";
         if (redirectPicId != null) {
             redirect += "?picId=" + redirectPicId;
@@ -257,6 +274,12 @@ public class TaskController {
         task.setStatus(status);
         task.setNotes(notes);
         taskRepository.save(task);
+
+        MeetingAuditLog log = new MeetingAuditLog();
+        log.setAction("TASK_UPDATED");
+        log.setDetails("PIC " + (task.getUser() != null ? task.getUser().getName() : "Unknown") + " — Task #" + task.getTaskNumber() + " — Edited task: " + task.getTitle() + " (Status: " + status + ")");
+        meetingAuditLogRepository.save(log);
+
         String redirect = "/";
         if (redirectPicId != null) {
             redirect += "?picId=" + redirectPicId;
@@ -275,6 +298,14 @@ public class TaskController {
                 redirect += "?picId=" + redirectPicId;
             }
             return "redirect:" + redirect;
+        }
+        Optional<Task> taskOpt = taskRepository.findById(id);
+        if (taskOpt.isPresent()) {
+            Task task = taskOpt.get();
+            MeetingAuditLog log = new MeetingAuditLog();
+            log.setAction("TASK_DELETED");
+            log.setDetails("PIC " + (task.getUser() != null ? task.getUser().getName() : "Unknown") + " — Task #" + task.getTaskNumber() + ": " + task.getTitle() + " — Deleted task");
+            meetingAuditLogRepository.save(log);
         }
         taskRepository.deleteById(id);
         String redirect = "/";
