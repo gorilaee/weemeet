@@ -1,0 +1,30 @@
+package com.weemeet.model;
+
+import lombok.Data;
+import javax.persistence.*;
+
+@Entity
+@Table(name = "mail_configs")
+@Data
+public class MailConfig {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
+    private String host = "smtp.gmail.com";
+
+    @Column(nullable = false)
+    private Integer port = 587;
+
+    private String username;
+
+    private String password;
+
+    @Column(name = "from_email")
+    private String fromEmail = "noreply@weemeet.internal";
+
+    @Column(nullable = false)
+    private Boolean enabled = false;
+}

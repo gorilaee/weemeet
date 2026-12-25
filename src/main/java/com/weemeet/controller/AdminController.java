@@ -24,6 +24,9 @@ public class AdminController {
     @Autowired
     private TaskRepository taskRepository;
 
+    @Autowired
+    private com.weemeet.repository.MailConfigRepository mailConfigRepository;
+
     @GetMapping
     public String adminRoot(Model model) {
         model.addAttribute("activeTab", "admin-home");
@@ -101,5 +104,23 @@ public class AdminController {
     public String deleteStatus(@PathVariable Long id) {
         taskStatusRepository.deleteById(id);
         return "redirect:/admin/statuses";
+    }
+
+    @GetMapping("/mail")
+    public String manageMailConfig(Model model) {
+        com.weemeet.model.MailConfig mailConfig = mailConfigRepository.findAll().stream().findFirst().orElseGet(() -> {
+            com.weemeet.model.MailConfig c = new com.weemeet.model.MailConfig();
+            return mailConfigRepository.save(c);
+        });
+        model.addAttribute("mailConfig", mailConfig);
+        model.addAttribute("activeTab", "mail");
+        return "admin/mail";
+    }
+
+    @PostMapping("/mail/save")
+    public String saveMailConfig(@ModelAttribute com.weemeet.model.MailConfig mailConfig, org.springframework.web.servlet.mvc.support.RedirectAttributes redirectAttributes) {
+        mailConfigRepository.save(mailConfig);
+        redirectAttributes.addFlashAttribute("successMessage", "SMTP Mail configuration saved successfully to database!");
+        return "redirect:/admin/mail";
     }
 }

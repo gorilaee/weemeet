@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:include="layout :: html(pageTitle='SMTP Mail Configuration', headerTitle='Admin Dashboard — SMTP Mail Settings', activeTab='mail', content=~{::section})">
+<head>
+  <title>SMTP Mail Configuration</title>
+</head>
+<body>
+  <section class="row">
+    <div class="col-lg-8 mx-auto">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-white py-3">
+          <h5 class="card-title mb-0 fw-bold text-dark"><i class="fa-solid fa-envelope-open-text me-2"></i>Database-Driven SMTP Mail Settings</h5>
+          <small class="text-muted">Configure outgoing SMTP server settings for moderator approval requests and email notifications.</small>
+        </div>
+        <div class="card-body p-4">
+          <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+            <i class="fa-solid fa-circle-check me-2"></i><span th:text="${successMessage}">Success message</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+
+          <form th:action="@{/admin/mail/save}" th:object="${mailConfig}" method="post">
+            <input type="hidden" th:field="*{id}" />
+
+            <div class="mb-3">
+              <label for="host" class="form-label fw-semibold">SMTP Host</label>
+              <input type="text" class="form-control" id="host" th:field="*{host}" placeholder="e.g. smtp.gmail.com" required>
+            </div>
+
+            <div class="mb-3">
+              <label for="port" class="form-label fw-semibold">SMTP Port</label>
+              <input type="number" class="form-control" id="port" th:field="*{port}" placeholder="e.g. 587" required>
+            </div>
+
+            <div class="mb-3">
+              <label for="username" class="form-label fw-semibold">SMTP Username</label>
+              <input type="text" class="form-control" id="username" th:field="*{username}" placeholder="your-email@gmail.com">
+            </div>
+
+            <div class="mb-3">
+              <label for="password" class="form-label fw-semibold">SMTP Password / App Password</label>
+              <input type="password" class="form-control" id="password" th:field="*{password}" placeholder="Leave blank or enter app password">
+            </div>
+
+            <div class="mb-3">
+              <label for="fromEmail" class="form-label fw-semibold">Sender From Email</label>
+              <input type="email" class="form-control" id="fromEmail" th:field="*{fromEmail}" placeholder="noreply@weemeet.internal">
+            </div>
+
+            <div class="mb-4 form-check">
+              <input type="checkbox" class="form-check-input" id="enabled" th:field="*{enabled}">
+              <label class="form-check-label fw-semibold" for="enabled">Enable Database-Driven SMTP Sending (Falls back to console log if disabled)</label>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2">
+              <button type="submit" class="btn btn-primary fw-semibold px-4">
+                <i class="fa-solid fa-floppy-disk me-1"></i> Save Mail Configuration
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

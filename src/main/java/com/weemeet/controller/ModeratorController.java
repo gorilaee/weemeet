@@ -4,9 +4,8 @@ import com.weemeet.model.ModeratorRequest;
 import com.weemeet.model.User;
 import com.weemeet.repository.ModeratorRequestRepository;
 import com.weemeet.repository.UserRepository;
+import com.weemeet.service.EmailService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -26,8 +25,8 @@ public class ModeratorController {
     @Autowired
     private UserRepository userRepository;
 
-    @Autowired(required = false)
-    private JavaMailSender mailSender;
+    @Autowired
+    private EmailService emailService;
 
     @PostMapping("/request")
     public String requestModerator(@RequestParam Long userId, RedirectAttributes redirectAttributes) {
@@ -45,25 +44,14 @@ public class ModeratorController {
                 req.setRequestedAt(LocalDateTime.now());
                 moderatorRequestRepository.save(req);
 
-                String approvalLink = "http://localhost:8080/moderator/approve?token=" + req.getToken();
-                System.out.println("==================================================");
-                System.out.println("MODERATOR APPROVAL LINK FOR " + user.getName() + ": " + approvalLink);
-                System.out.println("==================================================");
+                String approvalLink = "http://localhost:8080/weemeet/moderator/approve?token=" + req.getToken();
+                String subject = "Moderator Approval Request: " + user.getName();
+                String body = "User " + user.getName() + " (" + user.getEmail() + ") has requested Moderator permissions.\n\n" +
+                        "Click the link below to approve:\n" + approvalLink;
 
-                try {
-                    if (mailSender != null) {
-                        SimpleMailMessage message = new SimpleMailMessage();
-                        message.setTo("head.dept@weemeet.internal");
-                        message.setSubject("Moderator Approval Request: " + user.getName());
-                        message.setText("User " + user.getName() + " (" + user.getEmail() + ") has requested Moderator permissions.\n\n" +
-                                "Click the link below to approve:\n" + approvalLink);
-                        mailSender.send(message);
-                    }
-                } catch (Exception e) {
-                    System.err.println("Email dispatch failed (ignoring for local dev): " + e.getMessage());
-                }
+                emailService.sendEmail("head.dept@weemeet.internal", subject, body);
 
-                redirectAttributes.addFlashAttribute("successMessage", "Moderator request sent successfully! Approval link logged to console.");
+                redirectAttributes.addFlashAttribute("successMessage", "Moderator request sent successfully! Approval link generated and dispatched.");
             } else {
                 redirectAttributes.addFlashAttribute("errorMessage", "You already have a pending moderator request.");
             }

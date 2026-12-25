@@ -59,6 +59,9 @@
             <li th:classappend="${activeTab == 'statuses'} ? 'active' : ''">
               <a th:href="@{/admin/statuses}"><i class="fa-solid fa-tags"></i> Task Statuses</a>
             </li>
+            <li th:classappend="${activeTab == 'mail'} ? 'active' : ''">
+              <a th:href="@{/admin/mail}"><i class="fa-solid fa-envelope"></i> SMTP Mail Config</a>
+            </li>
             <li>
               <a th:href="@{/}"><i class="fa-solid fa-arrow-left"></i> Back to Meeting App</a>
             </li>
