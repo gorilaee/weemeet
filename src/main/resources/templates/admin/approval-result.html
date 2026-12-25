@@ -13,6 +13,10 @@
     </div>
     <h3 class="fw-bold mb-2">Moderator Approval</h3>
     <p class="text-muted" th:text="${message}">Approval status message</p>
+    <div th:if="${token != null}" class="my-3 p-3 bg-light border rounded text-start">
+      <small class="d-block text-uppercase text-muted fw-semibold mb-1" style="font-size: 0.7rem;">Generated Meeting Token (Provide to Moderator):</small>
+      <code class="user-select-all fw-bold text-primary fs-6" th:text="${token}">token-here</code>
+    </div>
     <div class="mt-4">
       <a th:href="@{/}" class="btn btn-primary px-4 fw-semibold">
         <i class="fa-solid fa-arrow-left me-2"></i> Return to Dashboard

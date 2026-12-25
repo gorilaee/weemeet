@@ -30,7 +30,6 @@
             </div>
             <p class="text-muted mb-0 small" th:if="${activeSession != null}">
               Started at <span th:text="${#temporals.format(activeSession.startTime, 'HH:mm:ss dd-MMM-yyyy')}">10:00:00</span>
-              <span th:if="${activeSession.moderator != null}"> · Moderator: <strong th:text="${activeSession.moderator.name}">Joko</strong></span>
             </p>
             <p class="text-muted mb-0 small" th:unless="${activeSession != null}">
               Click "Start Meeting" to begin tracking live meeting duration and team progress.
@@ -48,11 +47,27 @@
 
           <!-- Actions -->
           <div th:if="${activeSession == null}">
-            <form th:action="@{/meetings/start}" method="post">
+            <!-- If no pending request, show Start Meeting button which sends email to Head Dept -->
+            <form th:unless="${hasPendingRequest}" th:action="@{/meetings/request-start}" method="post">
+              <input type="hidden" name="userId" th:value="${selectedUser != null ? selectedUser.id : ''}" />
               <button type="submit" class="btn btn-success fw-semibold px-4 py-2 shadow-sm">
                 <i class="fa-solid fa-play me-2"></i> Start Meeting
               </button>
             </form>
+            <!-- If pending request exists, show Meeting Token input, Start button, and separate Cancel form -->
+            <div th:if="${hasPendingRequest}" class="d-flex align-items-center gap-2">
+              <form th:action="@{/meetings/start-with-token}" method="post" class="d-flex align-items-center gap-2 mb-0">
+                <input type="text" name="token" class="form-control form-control-sm" placeholder="Enter Meeting Token" required style="width: 180px;" />
+                <button type="submit" class="btn btn-success btn-sm fw-semibold text-nowrap shadow-sm" title="Start Meeting with Token">
+                  <i class="fa-solid fa-play me-1"></i> Start
+                </button>
+              </form>
+              <form th:action="@{/meetings/cancel-request}" method="post" class="mb-0">
+                <button type="submit" class="btn btn-outline-danger btn-sm fw-semibold shadow-sm" title="Cancel Request">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </form>
+            </div>
           </div>
           <div th:if="${activeSession != null}">
             <form th:action="@{/meetings/end}" method="post" class="needs-confirmation" data-action-type="end-meeting">
@@ -73,12 +88,6 @@
         <p class="text-light mb-0 small" th:text="${selectedUser.email + ' · Role: ' + selectedUser.role}">email@weemeet.internal</p>
       </div>
       <div class="d-flex align-items-center gap-2">
-        <form th:if="${selectedUser.role.name() != 'MODERATOR'}" th:action="@{/moderator/request}" method="post" class="d-inline">
-          <input type="hidden" name="userId" th:value="${selectedUser.id}" />
-          <button type="submit" class="btn btn-warning btn-sm fw-semibold">
-            <i class="fa-solid fa-user-shield me-1"></i> Request Moderator
-          </button>
-        </form>
         <button type="button" class="btn btn-light btn-sm fw-semibold js-add-task-btn"
                 th:data-user-id="${selectedUser.id}"
                 th:data-user-name="${selectedUser.name}"

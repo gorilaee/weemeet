@@ -33,7 +33,7 @@ public class ModeratorController {
         User user = userRepository.findById(userId).orElse(null);
         if (user != null) {
             Optional<ModeratorRequest> existing = moderatorRequestRepository.findAll().stream()
-                    .filter(r -> r.getUser().getId().equals(userId) && r.getStatus() == ModeratorRequest.RequestStatus.PENDING)
+                    .filter(r -> r.getUser() != null && r.getUser().getId().equals(userId) && r.getStatus() == ModeratorRequest.RequestStatus.PENDING)
                     .findFirst();
 
             if (!existing.isPresent()) {
@@ -64,19 +64,22 @@ public class ModeratorController {
         Optional<ModeratorRequest> reqOpt = moderatorRequestRepository.findByToken(token);
         if (reqOpt.isPresent()) {
             ModeratorRequest req = reqOpt.get();
+            model.addAttribute("token", req.getToken());
             if (req.getStatus() == ModeratorRequest.RequestStatus.PENDING) {
                 req.setStatus(ModeratorRequest.RequestStatus.APPROVED);
                 req.setResolvedAt(LocalDateTime.now());
                 moderatorRequestRepository.save(req);
 
                 User user = req.getUser();
-                user.setRole(User.Role.MODERATOR);
-                userRepository.save(user);
-
-                model.addAttribute("approvedUser", user.getName());
-                model.addAttribute("message", "Successfully approved moderator access for " + user.getName() + "!");
+                if (user != null) {
+                    model.addAttribute("approvedUser", user.getName());
+                    model.addAttribute("message", "Successfully approved moderator access for " + user.getName() + "!");
+                } else {
+                    model.addAttribute("approvedUser", "Meeting Start");
+                    model.addAttribute("message", "Successfully approved meeting start request! Meeting token generated.");
+                }
             } else {
-                model.addAttribute("message", "This moderator request has already been processed.");
+                model.addAttribute("message", "This moderator request has already been processed (Approved).");
             }
         } else {
             model.addAttribute("message", "Invalid or expired moderator approval token.");

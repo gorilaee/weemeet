@@ -12,6 +12,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
+import com.weemeet.model.ModeratorRequest;
+import com.weemeet.repository.ModeratorRequestRepository;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
 @Controller
 public class MeetingController {
 
@@ -20,6 +24,37 @@ public class MeetingController {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private ModeratorRequestRepository moderatorRequestRepository;
+
+    @Autowired
+    private com.weemeet.service.EmailService emailService;
+
+    @PostMapping("/meetings/request-start")
+    public String requestMeetingStart(RedirectAttributes redirectAttributes) {
+        boolean hasPending = moderatorRequestRepository.findAll().stream()
+                .anyMatch(r -> r.getStatus() == ModeratorRequest.RequestStatus.PENDING);
+
+        if (!hasPending) {
+            ModeratorRequest req = new ModeratorRequest();
+            req.setUser(null);
+            req.setToken(java.util.UUID.randomUUID().toString());
+            req.setStatus(ModeratorRequest.RequestStatus.PENDING);
+            req.setRequestedAt(LocalDateTime.now());
+            moderatorRequestRepository.save(req);
+
+            String approvalLink = "http://localhost:8080/weemeet/moderator/approve?token=" + req.getToken();
+            String subject = "Meeting Start Approval Request";
+            String body = "A meeting start has been requested from the dashboard and requires Head of Department approval.\n\n" +
+                    "Click the link below to approve and generate the meeting token:\n" + approvalLink;
+
+            emailService.sendEmail("head.dept@weemeet.internal", subject, body);
+
+            redirectAttributes.addFlashAttribute("successMessage", "Approval request sent to Head of Department. Check email for approval link.");
+        }
+        return "redirect:/";
+    }
 
     @PostMapping("/meetings/start")
     public String startMeeting(@RequestParam(required = false) Long moderatorId) {
@@ -36,6 +71,46 @@ public class MeetingController {
             }
             meetingSessionRepository.save(session);
         }
+        return "redirect:/";
+    }
+
+    @PostMapping("/meetings/start-with-token")
+    public String startMeetingWithToken(@RequestParam String token, RedirectAttributes redirectAttributes) {
+        Optional<ModeratorRequest> reqOpt = moderatorRequestRepository.findByToken(token);
+        if (reqOpt.isPresent() && reqOpt.get().getStatus() == ModeratorRequest.RequestStatus.APPROVED) {
+            ModeratorRequest req = reqOpt.get();
+            Optional<MeetingSession> active = meetingSessionRepository.findByStatus(MeetingSession.SessionStatus.ACTIVE);
+            if (!active.isPresent()) {
+                MeetingSession session = new MeetingSession();
+                session.setStartTime(LocalDateTime.now());
+                session.setStatus(MeetingSession.SessionStatus.ACTIVE);
+                session.setModerator(null);
+
+                meetingSessionRepository.save(session);
+
+                req.setStatus(ModeratorRequest.RequestStatus.USED);
+                moderatorRequestRepository.save(req);
+
+                redirectAttributes.addFlashAttribute("successMessage", "Meeting successfully started via meeting token!");
+            } else {
+                redirectAttributes.addFlashAttribute("errorMessage", "A meeting session is already active.");
+            }
+        } else {
+            redirectAttributes.addFlashAttribute("errorMessage", "Invalid, expired, or already used meeting token.");
+        }
+        return "redirect:/";
+    }
+
+    @PostMapping("/meetings/cancel-request")
+    public String cancelRequest(RedirectAttributes redirectAttributes) {
+        java.util.List<ModeratorRequest> pendingRequests = moderatorRequestRepository.findAll().stream()
+                .filter(r -> r.getStatus() == ModeratorRequest.RequestStatus.PENDING)
+                .collect(java.util.stream.Collectors.toList());
+        for (ModeratorRequest req : pendingRequests) {
+            req.setStatus(ModeratorRequest.RequestStatus.REJECTED);
+            moderatorRequestRepository.save(req);
+        }
+        redirectAttributes.addFlashAttribute("successMessage", "Meeting start approval request cancelled.");
         return "redirect:/";
     }
 

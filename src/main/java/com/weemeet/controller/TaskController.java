@@ -18,6 +18,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import com.weemeet.model.ModeratorRequest;
+import com.weemeet.repository.ModeratorRequestRepository;
+
 @Controller
 @RequestMapping("/")
 public class TaskController {
@@ -33,6 +36,9 @@ public class TaskController {
 
     @Autowired
     private MeetingSessionRepository meetingSessionRepository;
+
+    @Autowired
+    private ModeratorRequestRepository moderatorRequestRepository;
 
     private void enrichTasks(List<Task> tasks) {
         List<TaskStatus> statuses = taskStatusRepository.findAll();
@@ -116,6 +122,18 @@ public class TaskController {
         if (activeSession.isPresent() && activeSession.get().getStartTime() != null) {
             model.addAttribute("activeStartTimeEpoch", activeSession.get().getStartTime().atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli());
         }
+
+        boolean hasPendingRequest = moderatorRequestRepository.findAll().stream()
+                .anyMatch(r -> r.getStatus() == ModeratorRequest.RequestStatus.PENDING);
+        model.addAttribute("hasPendingRequest", hasPendingRequest);
+
+        boolean hasPendingModeratorRequest = false;
+        if (selectedUser != null) {
+            final Long userId = selectedUser.getId();
+            hasPendingModeratorRequest = moderatorRequestRepository.findAll().stream()
+                    .anyMatch(r -> r.getUser().getId().equals(userId) && r.getStatus() == ModeratorRequest.RequestStatus.PENDING);
+        }
+        model.addAttribute("hasPendingModeratorRequest", hasPendingModeratorRequest);
 
         model.addAttribute("tasks", tasks);
         model.addAttribute("tasksByStatus", tasksByStatus);
