@@ -114,17 +114,17 @@
   <!-- Global Theme Confirmation Modal -->
   <div class="modal fade" id="weemeetConfirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content shadow-lg border-0">
-        <div class="modal-header bg-dark text-white py-3">
-          <h5 class="modal-title fw-bold fs-6" id="confirmModalLabel"><i class="fa-solid fa-triangle-exclamation text-warning me-2"></i> Action Confirmation Required</h5>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      <div class="modal-content shadow-lg" style="background: var(--m-surface); color: var(--m-text); border: 1px solid var(--m-border);">
+        <div class="modal-header py-3" style="border-bottom: 1px solid var(--m-border);">
+          <h5 class="modal-title fw-bold fs-6" style="color: var(--m-text);" id="confirmModalLabel"><i class="fa-solid fa-triangle-exclamation text-warning me-2"></i> Action Confirmation Required</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body p-4">
-          <p id="confirmModalText" class="text-secondary mb-0 fs-6 lh-base">Are you sure you want to proceed with this action?</p>
+          <p id="confirmModalText" class="mb-0 fs-6 lh-base" style="color: var(--m-text-muted);">Are you sure you want to proceed with this action?</p>
         </div>
-        <div class="modal-footer bg-light py-2">
+        <div class="modal-footer py-2" style="border-top: 1px solid var(--m-border); background: var(--m-surface-2);">
           <button type="button" class="btn btn-sm btn-secondary px-3" data-bs-dismiss="modal">Cancel</button>
-          <button type="button" id="confirmModalBtn" class="btn btn-sm btn-dark px-4 fw-semibold">Yes, Proceed</button>
+          <button type="button" id="confirmModalBtn" class="btn btn-sm btn-primary px-4 fw-semibold">Yes, Proceed</button>
         </div>
       </div>
     </div>
@@ -133,41 +133,41 @@
   <!-- Global Add Task Modal -->
   <div class="modal fade" id="addTaskModal" tabindex="-1" aria-labelledby="addTaskModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content shadow-lg border-0">
+      <div class="modal-content shadow-lg" style="background: var(--m-surface); color: var(--m-text); border: 1px solid var(--m-border);">
         <form th:action="@{/tasks/save}" method="post">
-          <div class="modal-header bg-dark text-white py-3">
-            <h5 class="modal-title fw-bold fs-6" id="addTaskModalLabel"><i class="fa-solid fa-plus-circle me-2"></i> Add New Task for PIC</h5>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          <div class="modal-header py-3" style="border-bottom: 1px solid var(--m-border);">
+            <h5 class="modal-title fw-bold fs-6" style="color: var(--m-text);" id="addTaskModalLabel"><i class="fa-solid fa-plus-circle me-2"></i> Add New Task for PIC</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body p-4">
             <input type="hidden" id="addUserId" name="userId" />
             <input type="hidden" id="addRedirectPicId" name="redirectPicId" value="" />
             <div class="mb-3">
               <label class="form-label fw-semibold small text-muted">Assigned PIC</label>
-              <input type="text" id="addPicNameDisplay" class="form-control bg-light fw-semibold" readonly />
+              <input type="text" id="addPicNameDisplay" class="form-control fw-semibold" style="background: var(--m-surface-2); color: var(--m-text); border-color: var(--m-border);" readonly />
             </div>
             <div class="mb-3">
               <label class="form-label fw-semibold small text-muted">Task Number (Auto-assigned)</label>
-              <input type="number" id="addTaskNumber" name="taskNumber" class="form-control bg-light" readonly required />
+              <input type="number" id="addTaskNumber" name="taskNumber" class="form-control" style="background: var(--m-surface-2); color: var(--m-text); border-color: var(--m-border);" readonly required />
             </div>
             <div class="mb-3">
               <label class="form-label fw-semibold small text-muted">Task Title / Description</label>
-              <textarea id="addTaskTitle" name="title" rows="2" class="form-control" placeholder="Describe task..." required></textarea>
+              <textarea id="addTaskTitle" name="title" rows="2" class="form-control" style="background: var(--m-surface); color: var(--m-text); border-color: var(--m-border);" placeholder="Describe task..." required></textarea>
             </div>
             <div class="mb-3">
               <label class="form-label fw-semibold small text-muted">Initial Status</label>
-              <select id="addTaskStatus" name="status" class="form-select" required>
+              <select id="addTaskStatus" name="status" class="form-select" style="background: var(--m-surface); color: var(--m-text); border-color: var(--m-border);" required>
                 <!-- Populated dynamically -->
               </select>
             </div>
             <div class="mb-3">
               <label class="form-label fw-semibold small text-muted">Initial Notes</label>
-              <textarea id="addTaskNotes" name="notes" rows="2" class="form-control" placeholder="Optional notes..."></textarea>
+              <textarea id="addTaskNotes" name="notes" rows="2" class="form-control" style="background: var(--m-surface); color: var(--m-text); border-color: var(--m-border);" placeholder="Optional notes..."></textarea>
             </div>
           </div>
-          <div class="modal-footer bg-light py-2">
+          <div class="modal-footer py-2" style="border-top: 1px solid var(--m-border); background: var(--m-surface-2);">
             <button type="button" class="btn btn-sm btn-secondary px-3" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn btn-sm btn-dark px-4 fw-semibold"><i class="fa-solid fa-check me-1"></i> Save Task</button>
+            <button type="submit" class="btn btn-sm btn-primary px-4 fw-semibold"><i class="fa-solid fa-check me-1"></i> Save Task</button>
           </div>
         </form>
       </div>
@@ -175,37 +175,37 @@
   </div>
   <div class="modal fade" id="editTaskModal" tabindex="-1" aria-labelledby="editTaskModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content shadow-lg border-0">
+      <div class="modal-content shadow-lg" style="background: var(--m-surface); color: var(--m-text); border: 1px solid var(--m-border);">
         <form th:action="@{/tasks/update}" method="post">
-          <div class="modal-header bg-dark text-white py-3">
-            <h5 class="modal-title fw-bold fs-6" id="editTaskModalLabel"><i class="fa-solid fa-pen-to-square me-2"></i> Edit Task & Progress Notes</h5>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          <div class="modal-header py-3" style="border-bottom: 1px solid var(--m-border);">
+            <h5 class="modal-title fw-bold fs-6" style="color: var(--m-text);" id="editTaskModalLabel"><i class="fa-solid fa-pen-to-square me-2"></i> Edit Task & Progress Notes</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body p-4">
             <input type="hidden" id="editTaskId" name="taskId" />
             <input type="hidden" id="editRedirectPicId" name="redirectPicId" value="" />
             <div class="mb-3">
               <label class="form-label fw-semibold small text-muted">Assigned PIC</label>
-              <input type="text" id="editPicNameDisplay" class="form-control bg-light fw-semibold" readonly />
+              <input type="text" id="editPicNameDisplay" class="form-control fw-semibold" style="background: var(--m-surface-2); color: var(--m-text); border-color: var(--m-border);" readonly />
             </div>
             <div class="mb-3">
               <label class="form-label fw-semibold small text-muted">Task Description / Title</label>
-              <textarea id="editTaskTitle" name="title" rows="2" class="form-control" required></textarea>
+              <textarea id="editTaskTitle" name="title" rows="2" class="form-control" style="background: var(--m-surface); color: var(--m-text); border-color: var(--m-border);" required></textarea>
             </div>
             <div class="mb-3">
               <label class="form-label fw-semibold small text-muted">Status</label>
-              <select id="editTaskStatus" name="status" class="form-select" required>
+              <select id="editTaskStatus" name="status" class="form-select" style="background: var(--m-surface); color: var(--m-text); border-color: var(--m-border);" required>
                 <!-- Populated dynamically -->
               </select>
             </div>
             <div class="mb-3">
               <label class="form-label fw-semibold small text-muted">Meeting & Progress Notes</label>
-              <textarea id="editTaskNotes" name="notes" rows="3" class="form-control" placeholder="Add meeting notes, blocker updates, or progress details..."></textarea>
+              <textarea id="editTaskNotes" name="notes" rows="3" class="form-control" style="background: var(--m-surface); color: var(--m-text); border-color: var(--m-border);" placeholder="Add meeting notes, blocker updates, or progress details..."></textarea>
             </div>
           </div>
-          <div class="modal-footer bg-light py-2">
+          <div class="modal-footer py-2" style="border-top: 1px solid var(--m-border); background: var(--m-surface-2);">
             <button type="button" class="btn btn-sm btn-secondary px-3" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn btn-sm btn-dark px-4 fw-semibold"><i class="fa-solid fa-check me-1"></i> Save Changes</button>
+            <button type="submit" class="btn btn-sm btn-primary px-4 fw-semibold"><i class="fa-solid fa-check me-1"></i> Save Changes</button>
           </div>
         </form>
       </div>
@@ -215,25 +215,25 @@
   <!-- Global User Modal (Add / Edit) -->
   <div class="modal fade" id="userModal" tabindex="-1" aria-labelledby="userModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content shadow-lg border-0">
+      <div class="modal-content shadow-lg" style="background: var(--m-surface); color: var(--m-text); border: 1px solid var(--m-border);">
         <form th:action="@{/admin/users/save}" method="post">
-          <div class="modal-header bg-dark text-white py-3">
-            <h5 class="modal-title fw-bold fs-6" id="userModalLabel"><i class="fa-solid fa-user-plus me-2"></i> Add New Team Member</h5>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          <div class="modal-header py-3" style="border-bottom: 1px solid var(--m-border);">
+            <h5 class="modal-title fw-bold fs-6" style="color: var(--m-text);" id="userModalLabel"><i class="fa-solid fa-user-plus me-2"></i> Add New Team Member</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body p-4">
             <input type="hidden" id="userId" name="id" />
             <div class="mb-3">
               <label class="form-label fw-semibold text-muted small">Full Name</label>
-              <input type="text" id="userName" name="name" class="form-control" placeholder="e.g. Mas Budi" required />
+              <input type="text" id="userName" name="name" class="form-control" style="background: var(--m-surface); color: var(--m-text); border-color: var(--m-border);" placeholder="e.g. Mas Budi" required />
             </div>
             <div class="mb-3">
               <label class="form-label fw-semibold text-muted small">Email Address</label>
-              <input type="email" id="userEmail" name="email" class="form-control" placeholder="budi@weemeet.internal" />
+              <input type="email" id="userEmail" name="email" class="form-control" style="background: var(--m-surface); color: var(--m-text); border-color: var(--m-border);" placeholder="budi@weemeet.internal" />
             </div>
             <div class="mb-3">
               <label class="form-label fw-semibold text-muted small">Role</label>
-              <select id="userRole" name="role" class="form-select">
+              <select id="userRole" name="role" class="form-select" style="background: var(--m-surface); color: var(--m-text); border-color: var(--m-border);">
                 <option value="MEMBER">MEMBER</option>
                 <option value="MODERATOR">MODERATOR</option>
                 <option value="HEAD_DEPT">HEAD_DEPT</option>
@@ -244,9 +244,9 @@
               </select>
             </div>
           </div>
-          <div class="modal-footer bg-light py-2">
+          <div class="modal-footer py-2" style="border-top: 1px solid var(--m-border); background: var(--m-surface-2);">
             <button type="button" class="btn btn-sm btn-secondary px-3" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn btn-sm btn-dark px-4 fw-semibold"><i class="fa-solid fa-check me-1"></i> Save Member</button>
+            <button type="submit" class="btn btn-sm btn-primary px-4 fw-semibold"><i class="fa-solid fa-check me-1"></i> Save Member</button>
           </div>
         </form>
       </div>
@@ -256,36 +256,36 @@
   <!-- Global Status Modal (Add / Edit) -->
   <div class="modal fade" id="statusModal" tabindex="-1" aria-labelledby="statusModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content shadow-lg border-0">
+      <div class="modal-content shadow-lg" style="background: var(--m-surface); color: var(--m-text); border: 1px solid var(--m-border);">
         <form th:action="@{/admin/statuses/save}" method="post">
-          <div class="modal-header bg-dark text-white py-3">
-            <h5 class="modal-title fw-bold fs-6" id="statusModalLabel"><i class="fa-solid fa-tag me-2"></i> Add New Task Status</h5>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          <div class="modal-header py-3" style="border-bottom: 1px solid var(--m-border);">
+            <h5 class="modal-title fw-bold fs-6" style="color: var(--m-text);" id="statusModalLabel"><i class="fa-solid fa-tag me-2"></i> Add New Task Status</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body p-4">
             <input type="hidden" id="statusId" name="id" />
             <div class="mb-3">
               <label class="form-label fw-semibold text-muted small">Status Code (Unique)</label>
-              <input type="text" id="statusCode" name="code" class="form-control" placeholder="e.g. DEPLOYED" required />
+              <input type="text" id="statusCode" name="code" class="form-control" style="background: var(--m-surface); color: var(--m-text); border-color: var(--m-border);" placeholder="e.g. DEPLOYED" required />
             </div>
             <div class="mb-3">
               <label class="form-label fw-semibold text-muted small">Display Name</label>
-              <input type="text" id="statusName" name="name" class="form-control" placeholder="e.g. Deployed" />
+              <input type="text" id="statusName" name="name" class="form-control" style="background: var(--m-surface); color: var(--m-text); border-color: var(--m-border);" placeholder="e.g. Deployed" />
             </div>
             <div class="row g-2 mb-3">
               <div class="col-6">
                 <label class="form-label fw-semibold text-muted small">Display Order</label>
-                <input type="number" id="statusDisplayOrder" name="displayOrder" class="form-control" placeholder="10" />
+                <input type="number" id="statusDisplayOrder" name="displayOrder" class="form-control" style="background: var(--m-surface); color: var(--m-text); border-color: var(--m-border);" placeholder="10" />
               </div>
               <div class="col-6">
                 <label class="form-label fw-semibold text-muted small">Badge Style (Tailwind/CSS)</label>
-                <input type="text" id="statusBadgeStyle" name="badgeStyle" class="form-control" placeholder="bg-indigo-100 text-indigo-800" />
+                <input type="text" id="statusBadgeStyle" name="badgeStyle" class="form-control" style="background: var(--m-surface); color: var(--m-text); border-color: var(--m-border);" placeholder="bg-indigo-100 text-indigo-800" />
               </div>
             </div>
           </div>
-          <div class="modal-footer bg-light py-2">
+          <div class="modal-footer py-2" style="border-top: 1px solid var(--m-border); background: var(--m-surface-2);">
             <button type="button" class="btn btn-sm btn-secondary px-3" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn btn-sm btn-dark px-4 fw-semibold"><i class="fa-solid fa-check me-1"></i> Save Status</button>
+            <button type="submit" class="btn btn-sm btn-primary px-4 fw-semibold"><i class="fa-solid fa-check me-1"></i> Save Status</button>
           </div>
         </form>
       </div>

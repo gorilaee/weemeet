@@ -131,7 +131,7 @@ public class TaskController {
         if (selectedUser != null) {
             final Long userId = selectedUser.getId();
             hasPendingModeratorRequest = moderatorRequestRepository.findAll().stream()
-                    .anyMatch(r -> r.getUser().getId().equals(userId) && r.getStatus() == ModeratorRequest.RequestStatus.PENDING);
+                    .anyMatch(r -> r.getUser() != null && r.getUser().getId().equals(userId) && r.getStatus() == ModeratorRequest.RequestStatus.PENDING);
         }
         model.addAttribute("hasPendingModeratorRequest", hasPendingModeratorRequest);
 
