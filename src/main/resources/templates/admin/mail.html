@@ -50,6 +50,12 @@
               <input type="email" class="form-control" id="headDeptEmail" th:field="*{headDeptEmail}" placeholder="head.dept@weemeet.internal" required>
             </div>
 
+            <div class="mb-3">
+              <label for="appBaseUrl" class="form-label fw-semibold">Application Base URL (for email links)</label>
+              <input type="text" class="form-control" id="appBaseUrl" th:field="*{appBaseUrl}" placeholder="http://your-server-ip:8080/weemeet" required>
+              <div class="form-text">Used to generate approval links in emails (e.g. http://192.168.1.50:8080/weemeet or https://weemeet.yourdomain.com).</div>
+            </div>
+
             <div class="mb-4 form-check">
               <input type="checkbox" class="form-check-input" id="enabled" th:field="*{enabled}">
               <label class="form-check-label fw-semibold" for="enabled">Enable Database-Driven SMTP Sending (Falls back to console log if disabled)</label>

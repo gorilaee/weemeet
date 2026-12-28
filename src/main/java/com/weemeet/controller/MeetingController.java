@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.servlet.http.HttpSession;
+import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.time.Duration;
@@ -55,7 +56,7 @@ public class MeetingController {
     private com.weemeet.repository.MailConfigRepository mailConfigRepository;
 
     @PostMapping("/meetings/request-start")
-    public String requestMeetingStart(RedirectAttributes redirectAttributes) {
+    public String requestMeetingStart(HttpServletRequest request, RedirectAttributes redirectAttributes) {
         boolean hasPending = moderatorRequestRepository.findAll().stream()
                 .anyMatch(r -> r.getStatus() == ModeratorRequest.RequestStatus.PENDING);
 
@@ -67,16 +68,30 @@ public class MeetingController {
             req.setRequestedAt(LocalDateTime.now());
             moderatorRequestRepository.save(req);
 
-            String approvalLink = "http://localhost:8080/weemeet/moderator/approve?token=" + req.getToken();
+            Optional<com.weemeet.model.MailConfig> configOpt = mailConfigRepository.findAll().stream().findFirst();
+            String baseUrl = null;
+            String headDeptEmail = "head.dept@weemeet.internal";
+
+            if (configOpt.isPresent()) {
+                com.weemeet.model.MailConfig cfg = configOpt.get();
+                if (cfg.getAppBaseUrl() != null && !cfg.getAppBaseUrl().isEmpty()) {
+                    baseUrl = cfg.getAppBaseUrl();
+                }
+                if (cfg.getHeadDeptEmail() != null && !cfg.getHeadDeptEmail().isEmpty()) {
+                    headDeptEmail = cfg.getHeadDeptEmail();
+                }
+            }
+
+            if (baseUrl == null || baseUrl.isEmpty()) {
+                baseUrl = request.getScheme() + "://" + request.getServerName() +
+                          (request.getServerPort() == 80 || request.getServerPort() == 443 ? "" : ":" + request.getServerPort()) +
+                          request.getContextPath();
+            }
+
+            String approvalLink = baseUrl + "/moderator/approve?token=" + req.getToken();
             String subject = "Meeting Start Approval Request";
             String body = "A meeting start has been requested from the dashboard and requires Head of Department approval.\n\n" +
                     "Click the link below to approve and generate the meeting token:\n" + approvalLink;
-
-            String headDeptEmail = mailConfigRepository.findAll().stream()
-                    .filter(c -> c.getHeadDeptEmail() != null && !c.getHeadDeptEmail().isEmpty())
-                    .map(com.weemeet.model.MailConfig::getHeadDeptEmail)
-                    .findFirst()
-                    .orElse("head.dept@weemeet.internal");
 
             emailService.sendEmail(headDeptEmail, subject, body);
 

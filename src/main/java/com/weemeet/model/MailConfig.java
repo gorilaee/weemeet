@@ -28,6 +28,9 @@ public class MailConfig {
     @Column(name = "head_dept_email")
     private String headDeptEmail = "head.dept@weemeet.internal";
 
+    @Column(name = "app_base_url")
+    private String appBaseUrl = "http://localhost:8080/weemeet";
+
     @Column(nullable = false)
     private Boolean enabled = false;
 }
