@@ -119,6 +119,14 @@ public class AdminController {
 
     @PostMapping("/mail/save")
     public String saveMailConfig(@ModelAttribute com.weemeet.model.MailConfig mailConfig, org.springframework.web.servlet.mvc.support.RedirectAttributes redirectAttributes) {
+        if (mailConfig.getId() != null) {
+            com.weemeet.model.MailConfig existing = mailConfigRepository.findById(mailConfig.getId()).orElse(null);
+            if (existing != null) {
+                if (mailConfig.getPassword() == null || mailConfig.getPassword().isEmpty()) {
+                    mailConfig.setPassword(existing.getPassword());
+                }
+            }
+        }
         mailConfigRepository.save(mailConfig);
         redirectAttributes.addFlashAttribute("successMessage", "SMTP Mail configuration saved successfully to database!");
         return "redirect:/admin/mail";
