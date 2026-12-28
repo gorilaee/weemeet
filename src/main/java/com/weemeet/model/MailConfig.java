@@ -25,6 +25,9 @@ public class MailConfig {
     @Column(name = "from_email")
     private String fromEmail = "noreply@weemeet.internal";
 
+    @Column(name = "head_dept_email")
+    private String headDeptEmail = "head.dept@weemeet.internal";
+
     @Column(nullable = false)
     private Boolean enabled = false;
 }

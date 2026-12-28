@@ -45,6 +45,11 @@
               <input type="email" class="form-control" id="fromEmail" th:field="*{fromEmail}" placeholder="noreply@weemeet.internal">
             </div>
 
+            <div class="mb-3">
+              <label for="headDeptEmail" class="form-label fw-semibold">Head of Department Email</label>
+              <input type="email" class="form-control" id="headDeptEmail" th:field="*{headDeptEmail}" placeholder="head.dept@weemeet.internal" required>
+            </div>
+
             <div class="mb-4 form-check">
               <input type="checkbox" class="form-check-input" id="enabled" th:field="*{enabled}">
               <label class="form-check-label fw-semibold" for="enabled">Enable Database-Driven SMTP Sending (Falls back to console log if disabled)</label>

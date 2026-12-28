@@ -51,6 +51,9 @@ public class MeetingController {
     @Autowired
     private TaskRepository taskRepository;
 
+    @Autowired
+    private com.weemeet.repository.MailConfigRepository mailConfigRepository;
+
     @PostMapping("/meetings/request-start")
     public String requestMeetingStart(RedirectAttributes redirectAttributes) {
         boolean hasPending = moderatorRequestRepository.findAll().stream()
@@ -69,7 +72,13 @@ public class MeetingController {
             String body = "A meeting start has been requested from the dashboard and requires Head of Department approval.\n\n" +
                     "Click the link below to approve and generate the meeting token:\n" + approvalLink;
 
-            emailService.sendEmail("head.dept@weemeet.internal", subject, body);
+            String headDeptEmail = mailConfigRepository.findAll().stream()
+                    .filter(c -> c.getHeadDeptEmail() != null && !c.getHeadDeptEmail().isEmpty())
+                    .map(com.weemeet.model.MailConfig::getHeadDeptEmail)
+                    .findFirst()
+                    .orElse("head.dept@weemeet.internal");
+
+            emailService.sendEmail(headDeptEmail, subject, body);
 
             // Log audit
             MeetingAuditLog log = new MeetingAuditLog();
