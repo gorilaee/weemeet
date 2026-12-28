@@ -8686,17 +8686,6 @@ body.app .page-container {
   transition: all 0.3s ease-in-out;
 }
 
-body.app.sidebar-collapsed .menu-sidebar {
-  width: 0 !important;
-  transform: translateX(-100%);
-  overflow: hidden;
-  border-right: none;
-}
-
-body.app.sidebar-collapsed .page-container {
-  padding-left: 0 !important;
-}
-
 @media (max-width: 991.98px) {
   body.app .page-container {
     padding-left: 0 !important;
